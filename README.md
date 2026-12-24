@@ -4,6 +4,8 @@ A 3D arcade racing game through a giant wood shop, where everything is a Baltic 
 
 Play or install: https://bclumber.github.io/balticdrift/
 
+`world.js` is Plywood County, the open world for the cars.
+
 `snow.html` is Baltic Shred, the snowboard game opened from the same menu. Its code and art are in `snow/`.
 
 Plain static files, no build step. The 3D library (Three.js r128, MIT) is included so the game works offline.
