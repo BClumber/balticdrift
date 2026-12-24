@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Baltic Shred</title>
-<meta name="claude:search" content="Baltic Shred is the 3D snowboard game inside Baltic Drift: arcade downhill boarding with huge jumps, spins, flips, grabs, rail grinds, a half-pipe and boost. Players race five rivals or chase a trick score on three mountains: a sunny peak, a sunset ridge and a night run under the northern lights. One thumb steers and tricks, the other jumps and boosts.">
+<meta name="claude:search" content="Baltic Shred is the 3D snowboard game inside Baltic Drift: arcade downhill boarding with huge jumps, spins, flips, grabs, rail grinds, a half-pipe and boost. Players race five rivals or chase a trick score on three mountains, or drop into a floodlit superpipe, and fill a book of 40-plus tricks. One thumb steers and tricks, the other jumps and boosts.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d2036">
 <link rel="icon" href="icon-192.png">
@@ -18,10 +18,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}button:focus-visible{o
 .logo{margin:0;font-weight:800;font-size:clamp(54px,16vw,128px);line-height:.82;letter-spacing:-.02em;text-transform:uppercase;font-style:italic;color:#fff;text-shadow:0 2px 0 #b9d8ee,0 4px 0 #7fb0d2,0 6px 0 #2c5f86,0 14px 34px #04121fcc}
 .sub{margin:14px auto 0;font-size:18px;text-shadow:0 1px 8px #04121f;max-width:26em}
 .low{display:flex;flex-direction:column;align-items:center;gap:13px;width:min(620px,100%)}
-#runs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
-#runs button{min-height:78px;padding:9px 10px;border-radius:10px;text-align:left;font-size:18px;font-weight:800;line-height:1.12;text-shadow:0 1px 5px #04121f;background-size:cover;box-shadow:inset 0 0 0 2px #ffffff55;display:flex;flex-direction:column;justify-content:flex-end}
+#runs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+#runs button{min-height:66px;padding:9px 10px;border-radius:10px;text-align:left;font-size:18px;font-weight:800;line-height:1.12;text-shadow:0 1px 5px #04121f;background-size:cover;box-shadow:inset 0 0 0 2px #ffffff55;display:flex;flex-direction:column;justify-content:flex-end}
 #runs small{font-weight:600;font-size:13px}#runs button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--sun)}
-.seg{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.seg button{min-height:46px;padding:8px 18px;border-radius:10px;background:#0b1c30c7;box-shadow:inset 0 0 0 2px #ffffff4d}.seg button[aria-pressed=true]{background:#fff;color:#0b1c30;box-shadow:none}
+.seg{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.seg button{min-height:46px;padding:8px 18px;border-radius:10px;background:#0b1c30c7;box-shadow:inset 0 0 0 2px #ffffff4d}.seg .lnk{text-decoration:none}.seg button[aria-pressed=true]{background:#fff;color:#0b1c30;box-shadow:none}
 .go{background:var(--hot);color:#fff;font-weight:800;font-style:italic;font-size:30px;line-height:1;padding:15px 58px 17px;border-radius:12px;box-shadow:0 6px 0 #a02c0c,0 16px 34px #04121f99;transform:none}.go:active{transform:translateY(4px);box-shadow:0 2px 0 #a02c0c}.go:disabled{background:#51657a;box-shadow:0 6px 0 #33465a}
 .lnk{background:none;min-height:44px;padding:4px 14px;text-decoration:underline;text-underline-offset:4px;font-size:16px;text-shadow:0 1px 6px #04121f}
 .how{font-size:15px;text-shadow:0 1px 6px #04121f}
@@ -34,7 +34,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}button:focus-visible{o
 #pl{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:40px;font-weight:800;font-style:italic;line-height:1}#pl small{display:block;font-size:16px;font-style:normal;font-variant-numeric:tabular-nums;margin-top:3px}
 .tb{position:absolute;right:12px;top:10px;display:flex;gap:8px;pointer-events:auto}.tb button{width:46px;height:44px;border-radius:10px;background:#0b1c3094;font-size:14px}
 #pg{position:absolute;right:15px;top:74px;width:5px;height:min(30vh,230px);border-radius:3px;background:#ffffff59}#pg i{position:absolute;left:-4px;width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 2px #0b1c30;margin-top:-6px}#pg i.me{width:19px;height:19px;left:-7px;margin-top:-9px;box-shadow:0 0 0 3px #fff}
-#tr{position:absolute;left:12px;right:12px;top:25%;text-align:center;font-weight:800;font-style:italic;font-size:clamp(25px,7vw,48px);line-height:1.02;text-shadow:0 2px 0 #0b1c30,0 4px 18px #04121f;opacity:0}#tr b{display:block;color:var(--sun);font-size:1.15em}
+#tr{position:absolute;left:12px;right:12px;top:25%;text-align:center;font-weight:800;font-style:italic;font-size:clamp(23px,6.2vw,48px);text-wrap:balance;line-height:1.02;text-shadow:0 2px 0 #0b1c30,0 4px 18px #04121f;opacity:0}#tr b{display:block;color:var(--sun);font-size:1.15em}
 #tr.a{animation:pop 1.7s ease-out}#tr.live{opacity:1}#cd{position:absolute;left:0;right:0;top:24%;text-align:center;font-weight:800;font-style:italic;font-size:clamp(100px,30vw,220px);line-height:1;text-shadow:0 5px 0 #2c5f86,0 10px 40px #04121f}
 @keyframes pop{0%{opacity:0;transform:scale(1.45)}9%{opacity:1;transform:none}76%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
 #hint{position:absolute;left:16px;right:16px;bottom:232px;text-align:center;font-size:19px;opacity:0;transition:opacity .25s}#hint.on{opacity:1}#hint span{background:#0b1c30c7;border-radius:10px;padding:8px 14px;display:inline-block}
@@ -46,11 +46,13 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}button:focus-visible{o
 #pad{display:none}.touch #pad{display:block}
 #pad button{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:#0b1c3073;box-shadow:inset 0 0 0 3px #ffffffb3;font-weight:800;font-size:20px;font-style:italic;text-shadow:0 1px 4px #04121f}#pad button.d{background:#ffffffd9;color:#0b1c30;text-shadow:none}
 #bJ{width:116px;height:116px;right:14px;bottom:18px}#bB{width:84px;height:84px;right:24px;bottom:144px;font-size:17px!important}
-#bJ.big{background:var(--hot)!important;box-shadow:inset 0 0 0 3px var(--sun),0 0 26px var(--hot);color:#fff!important}
+#bJ.big{font-size:18px;background:var(--hot)!important;box-shadow:inset 0 0 0 3px var(--sun),0 0 26px var(--hot);color:#fff!important}
 #zone{position:absolute;left:0;top:18%;bottom:0;width:56%;pointer-events:auto;touch-action:none}
 #stk{position:absolute;width:128px;height:128px;margin:-64px;border-radius:50%;box-shadow:inset 0 0 0 3px #ffffff80;background:#0b1c3040;left:88px;top:calc(100% - 84px)}#stk i{position:absolute;left:36px;top:36px;width:56px;height:56px;border-radius:50%;background:#ffffffc7;box-shadow:0 2px 10px #04121f80}
 .touch #mt{bottom:auto;top:92px;left:16px;margin:0;width:150px;text-align:left}.touch #lt{justify-content:flex-start;gap:3px;margin:8px 0 0;font-size:17px}.touch #lt span{width:22px;text-align:center}.touch #mt{display:flex;flex-direction:column}.touch #lt{order:3}.touch #sp{order:2;margin-top:6px}
 #spd{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 55%,#fff0 45%,#dff2ff8c)}#wht{position:fixed;inset:0;z-index:4;pointer-events:none;background:#fff;opacity:0}
+@media(min-width:620px){#runs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#book .card{touch-action:pan-y;overflow:auto;overscroll-behavior:contain}#bL h3{margin:14px 0 4px;font-size:19px}#bL{text-align:left}#bL p{margin:0;padding:5px 0 5px 26px;font-size:15px;line-height:1.25;position:relative;color:#3d5268}#bL b{display:block;color:#0b1c30;font-size:16px}#bL p::before{content:'';position:absolute;left:2px;top:9px;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px #9db2c5}#bL p.ok::before{background:var(--hot);box-shadow:none}#book .card{display:flex;flex-direction:column;overflow:hidden;height:100%;margin:0 auto}#book h2{font-size:29px}#bL{overflow:auto;flex:1;margin:6px 0 12px;-webkit-overflow-scrolling:touch;touch-action:pan-y}#book .go{align-self:center;font-size:22px;padding:11px 36px 13px;margin-bottom:6px}
 @media(max-height:480px){.logo{font-size:44px}.logo br{display:none}.sub{display:none}#runs button{min-height:54px}.go{font-size:23px;padding:10px 40px 12px}.low{gap:8px}.how{display:none}#hint{bottom:16px}#bJ{width:104px;height:104px}#bB{bottom:128px}#tr{top:24%;font-size:27px}.card{padding:12px 20px}.card h2{font-size:26px}.card .big{font-size:32px}.card ol{font-size:14px;margin:2px 0}.card dl{margin:4px 0 8px;font-size:14px}}
 @media(max-width:360px){#runs button{font-size:16px;padding:7px}}
 @media(prefers-reduced-motion:reduce){#tr.a{animation-timing-function:step-end}}
@@ -71,10 +73,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}button:focus-visible{o
   <div class="seg" id="mode" role="group" aria-label="Game type"></div>
   <button class="go" id="go" disabled>Loading</button>
   <div class="how" id="how"><b>A D</b> steer and spin, <b>W S</b> flip, <b>Space</b> jump then grab, <b>Shift</b> boost</div>
-  <button class="lnk" id="home">Back to Baltic Drift</button></div>
+  <div class="seg"><button class="lnk" id="bk">Trick book</button><button class="lnk" id="home">Back to Baltic Drift</button></div></div>
 </div>
 <div class="ov" id="pause" hidden><div class="card"><h2>Chairlift break</h2><p>The mountain isn't going anywhere.</p><button class="go" id="re">Resume</button><div><button class="lnk" id="p2">Restart run</button><button class="lnk" id="p3">Pick a mountain</button></div></div></div>
 <div class="ov" id="end" hidden><div class="card"><h2 id="eH"></h2><div id="eW"></div><div class="big" id="eS"></div><div id="eB"></div><ol id="eL"></ol><dl id="eD"></dl><button class="go" id="ag">Ride again</button><div><button class="lnk" id="nx">Next mountain</button><button class="lnk" id="cv">Menu</button></div></div></div>
+<div class="ov" id="book" hidden style="z-index:7;background:#0b1c30b3"><div class="card"><h2 id="bT"></h2><div id="bL"></div><button class="go" id="bX">Close</button></div></div>
 <script src="snow/rider.js"></script>
 <script>
 /* Three.js r128: local copy when installed, a CDN otherwise */
