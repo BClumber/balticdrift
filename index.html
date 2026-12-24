@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Baltic Drift</title>
-<meta name="claude:search" content="Baltic Drift is a 3D arcade street racing game set in a giant wood shop at night, where every car, tool, cat and dog is a laser-cut Baltic birch 3D puzzle. Players race five rivals on three tracks, or cruise an endless one. Players pick a supercar, motorcycle, lumber truck or van, then drive, drift, jump hills, boost with nitrous and thread traffic on an endless glossy plywood track. Keyboard and touch controls, procedural sound. Similar to an arcade highway racer.">
+<meta name="claude:search" content="Baltic Drift is a 3D arcade street racing game set in a giant wood shop at night, where every car, tool, cat and dog is a laser-cut Baltic birch 3D puzzle. Players race five rivals on three tracks, or cruise an endless one. Players pick a supercar, motorcycle, lumber truck or van, then drive, drift, jump hills, boost with nitrous and thread traffic on an endless glossy plywood track. Keyboard and touch controls, procedural sound. Similar to an arcade highway racer. The menu also opens Baltic Shred, a snowboard trick racer on three snowy mountains.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="Race Baltic birch puzzle cars through a giant wood shop.">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#150b12">
@@ -31,6 +31,8 @@ text-shadow:0 1px 0 #6b3d1c,0 2px 0 #e2bf86,0 3px 0 #e2bf86,0 4px 0 #6b3d1c,0 5p
 #trk button{min-height:60px;padding:7px 10px;border-radius:8px;background:#2a1509e6;box-shadow:inset 0 0 0 2px #8a5a30;text-align:left;line-height:1.2;font-weight:800;font-size:17px}
 #trk small{display:block;font-weight:500;font-size:13.5px;color:#f3dfbd;margin-top:2px}
 #trk button[aria-pressed=true],#trk button[aria-pressed=true] small{background:#f0d3a0;color:#2a1509;box-shadow:none}
+.shred{position:relative;width:min(760px,100%);min-height:74px;padding:10px 14px;border-radius:8px;text-align:left;background:linear-gradient(90deg,#0b1c30e0,#0b1c3040 75%),url(snow/thumb-sun.jpg) 50% 42%/cover;box-shadow:inset 0 0 0 2px #bfe6ff;font-weight:800;font-size:21px;line-height:1.15;font-style:italic;text-shadow:0 1px 6px #04121f}
+.shred small{display:block;font-weight:500;font-size:14px;font-style:normal;margin-top:3px}
 .duo{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center}
 @media(max-width:600px){#trk{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{flex-wrap:nowrap;gap:6px}.pick button{padding:8px 12px}}
 #prog{position:absolute;left:20px;right:20px;top:74px;height:5px;border-radius:3px;background:#f0d3a04d;display:none}
@@ -72,7 +74,7 @@ ol li.me{background:#2a1509;color:#f5dcae;font-weight:800}ol[hidden]{display:non
 #bB{width:76px;height:44px;left:58px;bottom:124px;font-size:15px!important}
 .touch #dial{bottom:118px;width:164px;height:150px;right:10px}
 @media(min-aspect-ratio:5/4){.logo br{display:none}.logo{font-size:clamp(44px,10vw,132px)}}
-@media(max-height:480px){.logo{font-size:40px}.sub{display:none}#trk button{min-height:50px}ol{font-size:14px;margin:4px 0 8px}ol li{padding:1px 8px}.go{font-size:21px;padding:8px 36px 10px}.low{gap:9px}.keys{font-size:14px}.touch #dial{bottom:112px;width:140px;height:128px}.card{padding:14px 20px 18px}.card .big{font-size:38px}.card dl{margin:6px 0 10px;font-size:15px;gap:2px 16px}}
+@media(max-height:480px){.shred{min-height:44px;padding:5px 14px;font-size:17px}.shred small{display:inline;margin-left:10px}.logo{font-size:40px}.sub{display:none}#trk button{min-height:50px}ol{font-size:14px;margin:4px 0 8px}ol li{padding:1px 8px}.go{font-size:21px;padding:8px 36px 10px}.low{gap:9px}.keys{font-size:14px}.touch #dial{bottom:112px;width:140px;height:128px}.card{padding:14px 20px 18px}.card .big{font-size:38px}.card dl{margin:6px 0 10px;font-size:15px;gap:2px 16px}}
 @media(prefers-reduced-motion:reduce){#toast.a{animation-timing-function:step-end}}
 </style></head><body>
 <div id="flash"></div>
@@ -96,6 +98,7 @@ ol li.me{background:#2a1509;color:#f5dcae;font-weight:800}ol[hidden]{display:non
  <div><h1 class="logo">Baltic <br>Drift</h1><p class="sub">Race five rivals through the world's biggest wood shop.</p></div>
  <div class="low">
   <div id="trk" role="group" aria-label="Track"></div>
+  <button class="shred" id="shred">Baltic Shred<small>New: snowboard three big mountains</small></button>
   <div class="duo"><div class="pick" id="veh" role="group" aria-label="Vehicle"></div>
   </div>
   <button class="go" id="go" disabled>Loading</button>
@@ -814,10 +817,10 @@ function pickV(k){setVeh(k);for(const q in bV)bV[q].setAttribute('aria-pressed',
 /* ───────── loop, with resolution that scales itself to hold 60 fps ───────── */
 let last=0,ac=0,fn=0,fT=0,up=0;
 function tick(dt){if(st.mode!=='pause'){let d=dt;if(st.mode==='crash'){d*=.45;if(st.t>.95)S.race?respawn():finish()}sim(d);if(st.mode==='finish'&&st.t>2.4)raceCard();present(d)}}
-function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;last=t;if(raw>.5)return;tick(Math.min(.04,raw));if(st.mode!=='pause')draw();
+function loop(t){requestAnimationFrame(loop);if(window.__shred){last=t;return}const raw=(t-last)/1000;last=t;if(raw>.5)return;tick(Math.min(.04,raw));if(st.mode!=='pause')draw();
   fT+=raw;if(++fn>=70){const fps=fn/fT;fn=fT=0;if(st.t>1.5){if(fps<52&&PR>.65){PR=Math.max(.65,PR*(fps<35?.75:.87));up=0;size()}else if(fps>58.5&&PR<Math.min(devicePixelRatio||1,1.5)&&++up>12){up=0;PR=Math.min(PR*1.08,1.5);size()}}}}
 size();reset('menu');tick(.016);draw();
-window.BALTIC={S,st,tick,draw,key,start,pickV,pickT,gen:()=>{tsd=trk.seed;trackReset()},trackTo,rivals,rankNow,fr8,mkF,zoneOf,TRACKS,reset,pools,info:R.info,cars,scene};
+window.BALTIC={hush:()=>{A.on&&A.c.suspend&&A.c.suspend()},S,st,tick,draw,key,start,pickV,pickT,gen:()=>{tsd=trk.seed;trackReset()},trackTo,rivals,rankNow,fr8,mkF,zoneOf,TRACKS,reset,pools,info:R.info,cars,scene};
 if(!window.__hold)requestAnimationFrame(t=>{last=t;loop(t)});
 const g=$('go');g.disabled=false;g.textContent=trk.len?'RACE':'DRIVE';
 }
@@ -829,5 +832,13 @@ let ev=null;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;b.hidden=false});addEventListener('appinstalled',()=>{b.hidden=true});
 if(ios&&!std)b.hidden=false;
 b.onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;b.hidden=true}else b.textContent='Tap Share, then Add to Home Screen'};
+}
+</script><script>
+{ /* the snowboard game is its own page: the installed game goes there, a hosted preview opens it on top */
+const b=document.getElementById('shred');let f=null;
+const close=()=>{if(f){f.remove();f=null;window.__shred=0;b.focus()}};
+b.onclick=()=>{if(window.BALTIC)BALTIC.hush();if(/github\.io$|^localhost$/.test(location.hostname)&&window.parent===window){location.href='snow.html';return}
+ window.__shred=1;f=document.createElement('iframe');f.src='snow.html';f.name='balticshred';f.title='Baltic Shred';f.allow='autoplay; fullscreen';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;background:#0b1c30';document.body.append(f);f.onload=()=>f&&f.contentWindow.focus()};
+addEventListener('message',e=>{if(f&&e.source===f.contentWindow&&e.data==='baltic-home')close()});
 }
 </script></body></html>

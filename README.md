@@ -4,5 +4,7 @@ A 3D arcade racing game through a giant wood shop, where everything is a Baltic 
 
 Play or install: https://bclumber.github.io/balticdrift/
 
+`snow.html` is Baltic Shred, the snowboard game opened from the same menu. Its code and art are in `snow/`.
+
 Plain static files, no build step. The 3D library (Three.js r128, MIT) is included so the game works offline.
-When `index.html` changes, also change the cache name at the top of `sw.js`.
+When any file changes, also change the cache name at the top of `sw.js`.
