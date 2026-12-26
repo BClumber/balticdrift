@@ -78,6 +78,10 @@ ol li.me{background:#2a1509;color:#f5dcae;font-weight:800}ol[hidden]{display:non
 @media(min-aspect-ratio:5/4){.logo br{display:none}.logo{font-size:clamp(44px,10vw,132px)}}
 @media(max-height:480px){.shred{min-height:44px;padding:5px 14px;font-size:17px}.shred small{display:inline;margin-left:10px}.logo{font-size:40px}.sub{display:none}#trk button{min-height:46px}#trk .wide small{display:none}ol{font-size:14px;margin:4px 0 8px}ol li{padding:1px 8px}.go{font-size:21px;padding:8px 36px 10px}.low{gap:9px}.keys{font-size:14px}.touch #dial{bottom:112px;width:140px;height:128px}.card{padding:14px 20px 18px}.card .big{font-size:38px}.card dl{margin:6px 0 10px;font-size:15px;gap:2px 16px}}
 @media(prefers-reduced-motion:reduce){#toast.a{animation-timing-function:step-end}}
+#bG,#bB b{display:none}#bB b{font-weight:800}
+.derby #bD,.derby #bB span{display:none}.derby #bG,.derby #bB b{display:block}.derby #pad #bG,.derby #pad #bB{font-size:15px;line-height:1.25;padding:0;left:auto;top:auto;bottom:18px;height:96px}
+.derby #pad #bG{width:92px;right:14px;background:#2fe6d04d;box-shadow:inset 0 0 0 2px #2fe6d0}.derby #pad #bB{width:80px;right:112px;background:#ff5a3a4d;box-shadow:inset 0 0 0 2px #ff7a5a}.derby #pad #bG.d{background:#2fe6d0d0}.derby #pad #bB.d{background:#ff7a5ad0}
+.derby #pad #bN{left:58px;right:auto;bottom:124px;width:78px;height:44px;border-radius:12px}
 </style></head><body>
 <div id="flash"></div>
 <div id="hud">
@@ -94,7 +98,7 @@ ol li.me{background:#2a1509;color:#f5dcae;font-weight:800}ol[hidden]{display:non
   <text id="ge" x="105" y="68" font-size="24" style="fill:#ffb03a">N</text>
   <g id="hp"></g>
  </svg>
- <div id="pad"><button id="bL" aria-label="Steer left">◀</button><button id="bR" aria-label="Steer right">▶</button><button id="bB">Brake</button><button id="bN">NOS</button><button id="bD">DRIFT</button></div>
+ <div id="pad"><button id="bL" aria-label="Steer left">◀</button><button id="bR" aria-label="Steer right">▶</button><button id="bB"><span>Brake</span><b>▼<br>Reverse</b></button><button id="bN">NOS</button><button id="bD">DRIFT</button><button id="bG">▲<br>Forward</button></div>
 </div>
 <div class="ov" id="start">
  <div><h1 class="logo">Baltic <br>Drift</h1><p class="sub">Race five rivals through the world's biggest wood shop.</p></div>
@@ -678,13 +682,13 @@ const knock=(g=.5)=>{tone('sine',900,620,.08,g);tone('triangle',1900,1500,.04,g*
 /* ───────── state ───────── */
 const st={mode:'menu',t:0};const S={};let best=0;try{best=+localStorage.getItem('balticdrift.best')||0}catch(e){}
 let unit='MPH';
-const key={l:0,r:0,u:0,d:0,j:0,n:0},tp={l:0,r:0,d:0,j:0,n:0};
+const key={l:0,r:0,u:0,d:0,j:0,n:0},tp={l:0,r:0,u:0,d:0,j:0,n:0};
 /* leaving the county for a track or the derby, and coming back to the same spot */
 let via=false;function goTrack(k){pickT(k);start();via=true;backB()}function backB(){for(const i of['bc','bp'])$(i).hidden=!via}function toCounty(){via=false;pickT('county');start()}
 function owCard(o){st.mode='end';$('hud').classList.remove('on');$('eH').textContent=o.h;$('why').textContent=o.w;$('eS').textContent=o.s;$('eB').textContent=o.b;$('eL').hidden=true;$('nx').hidden=true;$('ag').textContent=o.go;$('eD').replaceChildren(...o.r.flatMap(r=>r.map((t,i)=>{const e=document.createElement(i?'dd':'dt');e.textContent=t;return e})));$('end').hidden=false;$('ag').focus()}
 let OW=null;function openW(){return OW||(OW=OpenWorld({T,scene,cam,S,st,VEH,C,P,birch,matN,Puz,poly,rect,disc,hole,fr,gear,stroke,smooth,at,mul,flat,side,sideZ,grain,U,touch,clamp,lerp,damp,sst,TAU,PI,canvasTex,cars,car,bodyG,emit,sparks,chips,toast,knock,tone,burst,bonus,hurt,wp,key,tp,pad,F1,col,camS,RM,$,exU,voice,pools,rivals,go:goTrack,card:owCard,name:k=>TRACKS[k].n,vh:()=>vh,spd:v=>Math.round(v*(unit==='MPH'?2.23694:3.6))+' '+unit.toLowerCase()}))}
 function reset(mode){seed=(mode==='menu'?77:Date.now())|0;tsd=trk.len?trk.seed:(mode==='menu'?5:Date.now()|0);palette();for(const c of chunks)c.clear();trackReset();
-  Object.assign(S,{s:60,x:3.5,v:mode==='menu'?34:0,vx:0,st:0,yaw:0,dr:0,dd:0,nos:.6,bo:0,bk:0,hp:100,inv:0,score:0,mul:1,mt:0,near:0,top:0,treats:0,dist:0,drp:0,shake:0,flash:0,rpm:.1,gear:1,slow:0,zone:-1,roll:0,pit:0,drT:0,scr:0,va:0,hh:0,vy:0,air:0,race:!!trk.len&&mode==='play',cd:trk.len&&mode==='play'?3.4:0,cn:4,time:0,rank:6,dft:0,tEnd:0});if(S.race){S.s=L0-27;S.zone=zoneOf(2)}gridUp(S.race);document.body.classList.toggle('open',!!trk.open);for(const c of chunks)c.m.visible=!trk.open;for(const r of runners)r.o.visible=!trk.open;document.body.classList.toggle('race',S.race);
+  Object.assign(S,{s:60,x:3.5,v:mode==='menu'?34:0,vx:0,st:0,yaw:0,dr:0,dd:0,nos:.6,bo:0,bk:0,hp:100,inv:0,score:0,mul:1,mt:0,near:0,top:0,treats:0,dist:0,drp:0,shake:0,flash:0,rpm:.1,gear:1,slow:0,zone:-1,roll:0,pit:0,drT:0,scr:0,va:0,hh:0,vy:0,air:0,race:!!trk.len&&mode==='play',cd:trk.len&&mode==='play'?3.4:0,cn:4,time:0,rank:6,dft:0,tEnd:0});if(S.race){S.s=L0-27;S.zone=zoneOf(2)}gridUp(S.race);document.body.classList.toggle('open',!!trk.open);document.body.classList.toggle('derby',!!trk.derby);for(const c of chunks)c.m.visible=!trk.open;for(const r of runners)r.o.visible=!trk.open;document.body.classList.toggle('race',S.race);
   st.mode=mode;st.t=0;exU.value=mode==='play'?1:0;itNext=trk.len?330:220;for(const i of items){i.on=false;i.o.visible=false}
   cars.forEach(c=>{c.on=false;c.s=-999});cars.forEach((c,i)=>{if(i>=trk.tr)c.o.visible=false;else spawn(c,trk.len&&mode!=='menu'?S.s+260+i*34:S.s+100+i*17)});runners.forEach((r,i)=>{r.s=S.s+10+i*14});
   if(trk.open){S.gy0=0;openW().reset(mode==='menu',trk.derby);S.gy0=OW.ground(S.px,S.pz,1e9).y;S.cd=0}else{if(OW)OW.hide();
@@ -813,13 +817,13 @@ addEventListener('keydown',e=>{const k=KM[e.code];if(k&&st.mode==='play'){key[k]
   if(e.code==='KeyR'&&['play','end','crash','pause'].includes(st.mode))start();else if(e.code==='KeyP'||e.code==='Escape')st.mode==='pause'?resume():pause();else if(e.code==='KeyM')mute();else if(e.code==='KeyU')units();
   else if(e.code==='Enter'&&document.activeElement.tagName!=='BUTTON'){if(st.mode==='menu'||st.mode==='end')start()}});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)key[k]=0});addEventListener('blur',()=>{clearK();pause()});document.addEventListener('visibilitychange',()=>document.hidden&&pause());
-for(const[i,k]of[['bL','l'],['bR','r'],['bD','j'],['bN','n'],['bB','d']]){const b=$(i),off=()=>{tp[k]=0;b.classList.remove('d')};b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}tp[k]=1;b.classList.add('d')});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,off)}
+for(const[i,k]of[['bL','l'],['bR','r'],['bD','j'],['bN','n'],['bB','d'],['bG','u']]){const b=$(i),off=()=>{tp[k]=0;b.classList.remove('d')};b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}tp[k]=1;b.classList.add('d')});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,off)}
 addEventListener('contextmenu',e=>e.preventDefault());
 const units=()=>{unit=unit==='MPH'?'KMH':'MPH';$('bU').textContent=$('un').textContent=unit;hc.s=null},mute=()=>{A.mute=!A.mute;$('bM').style.opacity=A.mute?.45:1;if(A.on)aSet(A.m.gain,A.mute?0:.8)};
 $('bU').onclick=e=>{units();e.currentTarget.blur()};$('bM').onclick=e=>{mute();e.currentTarget.blur()};$('bP').onclick=e=>{e.currentTarget.blur();pause()};$('re').onclick=resume;$('bc').onclick=()=>toCounty();$('bp').onclick=()=>{if(A.on)A.c.resume();clearK();toCounty()};$('pq').onclick=()=>{via=false;$('pause').hidden=true;$('hud').classList.remove('on');if(A.on)A.c.resume();clearK();reset('menu');$('start').hidden=false};$('cv').onclick=()=>{via=false;$('end').hidden=true;reset('menu');$('start').hidden=false};$('go').onclick=$('ag').onclick=start;
 
 const bT={};for(const k in TRACKS){const b=bT[k]=document.createElement('button'),m=document.createElement('small');b.textContent=TRACKS[k].n;m.textContent=TRACKS[k].d;b.append(m);if(TRACKS[k].open)b.className='wide';b.onclick=()=>{via=false;pickT(k);if(TRACKS[k].open&&!OW){m.textContent='Cutting the pieces';setTimeout(()=>{reset('menu');m.textContent=TRACKS[k].d},40);audio();return}reset('menu');audio();knock(.4)};$('trk').append(b)}
-function pickT(k){tk0=k;trk=TRACKS[k];for(const q in bT)bT[q].setAttribute('aria-pressed',q===k);$('go').textContent=trk.derby?'SMASH':trk.len?'RACE':'DRIVE';try{if(!via)localStorage.setItem('balticdrift.track',k)}catch(e){}}
+const ky0=$('ky').innerHTML;function pickT(k){tk0=k;trk=TRACKS[k];$('ky').innerHTML=touch&&trk.derby?'Hold <b>Forward</b> or <b>Reverse</b> to drive. Back into them: your tail takes less damage than your nose.':ky0;for(const q in bT)bT[q].setAttribute('aria-pressed',q===k);$('go').textContent=trk.derby?'SMASH':trk.len?'RACE':'DRIVE';try{if(!via)localStorage.setItem('balticdrift.track',k)}catch(e){}}
 $('nx').onclick=()=>{const k=['lumber','hills','twist'];pickT(k[(k.indexOf(tk0)+1)%3]);start()};
 {let k='';try{k=localStorage.getItem('balticdrift.track')}catch(e){}pickT(TRACKS[k]?k:'lumber')}
 const bV={};for(const k in VEH){const b=bV[k]=document.createElement('button');b.textContent=VEH[k].n;b.onclick=()=>{pickV(k);audio();knock(.4)};$('veh').append(b)}
