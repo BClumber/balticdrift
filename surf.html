@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Baltic Surf</title>
+<meta name="claude:search" content="Baltic Surf is the 3D surfing game inside Baltic Drift: ride a breaking wave on a pressed-birch board, stall into the tube, snap off the lip, launch airs with spins and grabs, and win a three-wave contest heat at four breaks.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#06202c">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--birch:#f3d9aa;--char:#22130a;--ice:#bfe6ff;--hot:#ff5a2c;--sun:#ffc23d;--deep:#06202c;
+--f:"Bahnschrift","DIN Alternate","Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+--t:env(safe-area-inset-top);--b:env(safe-area-inset-bottom);--l:env(safe-area-inset-left);--r:env(safe-area-inset-right)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#06202c;color:#fff;font:600 16px/1.35 var(--f);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer;border:0}button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+[hidden]{display:none!important}
+.ov{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(max(4vh,14px) + var(--t)) calc(18px + var(--r)) calc(max(3vh,14px) + var(--b)) calc(18px + var(--l));background:linear-gradient(#06202c66,#06202c00 30%,#06202c00 48%,#06202cd9)}
+.logo{margin:0;font-weight:800;font-size:clamp(54px,16vw,128px);line-height:.82;letter-spacing:-.02em;text-transform:uppercase;font-style:italic;color:#fff;text-shadow:0 2px 0 #b9d8ee,0 4px 0 #7fb0d2,0 6px 0 #2c5f86,0 14px 34px #04121fcc}
+.sub{margin:14px auto 0;font-size:18px;text-shadow:0 1px 8px #04121f;max-width:26em}
+.low{display:flex;flex-direction:column;align-items:center;gap:13px;width:min(620px,100%)}
+#runs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+#runs button{min-height:66px;padding:9px 10px;border-radius:10px;text-align:left;font-size:18px;font-weight:800;line-height:1.12;text-shadow:0 1px 5px #04121f;background-size:cover;box-shadow:inset 0 0 0 2px #ffffff55;display:flex;flex-direction:column;justify-content:flex-end}
+#runs button:nth-child(5){grid-column:span 2;background-position:50% 55%}#runs small{font-weight:600;font-size:13px}#runs button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--sun)}
+.seg{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.seg button{min-height:46px;padding:8px 18px;border-radius:10px;background:#06202cc7;box-shadow:inset 0 0 0 2px #ffffff4d}.seg .lnk{text-decoration:none}.seg button[aria-pressed=true]{background:#fff;color:#06202c;box-shadow:none}
+.go{background:var(--hot);color:#fff;font-weight:800;font-style:italic;font-size:30px;line-height:1;padding:15px 58px 17px;border-radius:12px;box-shadow:0 6px 0 #a02c0c,0 16px 34px #04121f99;transform:none}.go:active{transform:translateY(4px);box-shadow:0 2px 0 #a02c0c}.go:disabled{background:#51657a;box-shadow:0 6px 0 #33465a}
+.lnk{background:none;min-height:44px;padding:4px 14px;text-decoration:underline;text-underline-offset:4px;font-size:16px;text-shadow:0 1px 6px #04121f}
+.how{font-size:15px;text-shadow:0 1px 6px #04121f}
+.card{margin:auto;background:#f7fbff;color:#06202c;border-radius:16px;padding:22px 24px 18px;width:min(430px,100%);box-shadow:0 30px 70px #04121fcc;max-height:100%;overflow:auto}
+.card h2{margin:0;font-size:38px;line-height:1.02;font-style:italic}.card .big{font-size:54px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;text-align:left;margin:10px 0 16px}.card dd{margin:0;text-align:right;font-weight:800}
+.card ol{list-style:none;margin:10px 0 4px;padding:0;text-align:left}.card li{display:grid;grid-template-columns:2em 1fr auto;padding:3px 8px;border-radius:6px}.card li.me{background:#06202c;color:#fff}.card .lnk{text-shadow:none}
+#hud{position:fixed;inset:var(--t) var(--r) var(--b) var(--l);z-index:3;pointer-events:none;opacity:0;transition:opacity .35s;text-shadow:0 1px 5px #04121fb0}#hud.on{opacity:1}
+#sc{position:absolute;left:16px;top:10px;font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}#sc small{display:block;font-size:17px;margin-top:5px}
+#pl{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:40px;font-weight:800;font-style:italic;line-height:1}#pl small{display:block;font-size:16px;font-style:normal;font-variant-numeric:tabular-nums;margin-top:3px}
+.tb{position:absolute;right:12px;top:10px;display:flex;gap:8px;pointer-events:auto}.tb button{width:46px;height:44px;border-radius:10px;background:#06202c94;font-size:14px}
+#pg{position:absolute;right:15px;top:74px;width:5px;height:min(30vh,230px);border-radius:3px;background:#ffffff59}#pg i{position:absolute;left:-4px;width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 2px #06202c;margin-top:-6px}#pg i.me{width:23px;height:7px;left:-9px;margin-top:-3px;border-radius:4px;background:#fff!important;box-shadow:0 0 0 2px #06202c}
+#tr{position:absolute;left:12px;right:12px;top:25%;text-align:center;font-weight:800;font-style:italic;font-size:clamp(23px,6.2vw,48px);text-wrap:balance;line-height:1.02;text-shadow:0 2px 0 #06202c,0 4px 18px #04121f;opacity:0}#tr b{display:block;color:var(--sun);font-size:1.15em}
+#tr.a{animation:pop 1.7s ease-out}#tr.live{opacity:1}#cd{position:absolute;left:0;right:0;top:24%;text-align:center;font-weight:800;font-style:italic;font-size:clamp(100px,30vw,220px);line-height:1;text-shadow:0 5px 0 #2c5f86,0 10px 40px #04121f}
+@keyframes pop{0%{opacity:0;transform:scale(1.45)}9%{opacity:1;transform:none}76%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+#hint{position:absolute;left:16px;right:16px;bottom:232px;text-align:center;font-size:19px;opacity:0;transition:opacity .25s}#hint.on{opacity:1}#hint span{background:#06202cc7;border-radius:10px;padding:8px 14px;display:inline-block}
+#mt{position:absolute;left:50%;bottom:16px;width:min(240px,44vw);margin-left:calc(min(240px,44vw)/-2);text-align:center}
+#bar{height:13px;border-radius:7px;background:#06202ca6;overflow:hidden;box-shadow:0 0 0 2px #ffffffa6}#bar i{display:block;height:100%;width:100%;transform-origin:0 0;background:linear-gradient(90deg,#35b8ff,#fff)}
+#mt.lit #bar i{background:linear-gradient(90deg,var(--hot),var(--sun))}#mt.lit #bar{box-shadow:0 0 0 2px var(--sun),0 0 22px var(--hot)}
+#lt{display:flex;justify-content:center;gap:5px;margin-bottom:8px;font-size:23px;line-height:1;font-weight:800}#lt span{width:27px;padding:5px 0;border-radius:5px;background:#06202ca6;color:#ffffff80;text-shadow:none}#lt span.on{background:var(--birch);color:var(--char)}
+#sp{font-size:20px;font-weight:800;margin-top:7px;font-variant-numeric:tabular-nums}
+#pad{display:none}.touch #pad{display:block}
+#pad button{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:#06202c73;box-shadow:inset 0 0 0 3px #ffffffb3;font-weight:800;font-size:20px;font-style:italic;text-shadow:0 1px 4px #04121f}#pad button.d{background:#ffffffd9;color:#06202c;text-shadow:none}
+#bJ{width:116px;height:116px;right:14px;bottom:18px}#bB{width:84px;height:84px;right:24px;bottom:144px;font-size:17px!important}
+#bJ.big{font-size:18px;background:var(--hot)!important;box-shadow:inset 0 0 0 3px var(--sun),0 0 26px var(--hot);color:#fff!important}
+#zone{position:absolute;left:0;top:18%;bottom:0;width:56%;pointer-events:auto;touch-action:none}
+#stk{position:absolute;width:128px;height:128px;margin:-64px;border-radius:50%;box-shadow:inset 0 0 0 3px #ffffff80;background:#06202c40;left:88px;top:calc(100% - 84px)}#stk i{position:absolute;left:36px;top:36px;width:56px;height:56px;border-radius:50%;background:#ffffffc7;box-shadow:0 2px 10px #04121f80}
+.touch #mt{bottom:auto;top:92px;left:16px;margin:0;width:150px;text-align:left}.touch #lt{justify-content:flex-start;gap:3px;margin:8px 0 0;font-size:17px}.touch #lt span{width:22px;text-align:center}.touch #mt{display:flex;flex-direction:column}.touch #lt{order:3}.touch #sp{order:2;margin-top:6px}
+#spd{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 55%,#fff0 45%,#dff2ff8c)}#wht{position:fixed;inset:0;z-index:4;pointer-events:none;background:#fff;opacity:0}
+@media(min-width:620px){#runs{grid-template-columns:repeat(4,minmax(0,1fr))}#runs button:nth-child(5){grid-column:auto}}
+#book .card{touch-action:pan-y;overflow:auto;overscroll-behavior:contain}#bL h3{margin:14px 0 4px;font-size:19px}#bL{text-align:left}#bL p{margin:0;padding:5px 0 5px 26px;font-size:15px;line-height:1.25;position:relative;color:#3d5268}#bL b{display:block;color:#06202c;font-size:16px}#bL p::before{content:'';position:absolute;left:2px;top:9px;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px #9db2c5}#bL p.ok::before{background:var(--hot);box-shadow:none}#book .card{display:flex;flex-direction:column;overflow:hidden;height:100%;margin:0 auto}#book h2{font-size:29px}#bL{overflow:auto;flex:1;margin:6px 0 12px;-webkit-overflow-scrolling:touch;touch-action:pan-y}#book .go{align-self:center;font-size:22px;padding:11px 36px 13px;margin-bottom:6px}
+@media(max-height:480px){.logo{font-size:44px}.logo br{display:none}.sub{display:none}#runs button{min-height:54px}.go{font-size:23px;padding:10px 40px 12px}.low{gap:8px}.how{display:none}#hint{bottom:16px}#bJ{width:104px;height:104px}#bB{bottom:128px}#tr{top:24%;font-size:27px}.card{padding:12px 20px}.card h2{font-size:26px}.card .big{font-size:32px}.card ol{font-size:14px;margin:2px 0}.card dl{margin:4px 0 8px;font-size:14px}}
+@media(max-width:360px){#runs button{font-size:16px;padding:7px}}
+@media(prefers-reduced-motion:reduce){#tr.a{animation-timing-function:step-end}}
+@media(orientation:portrait) and (max-width:600px){.touch #hint{bottom:192px;right:120px;font-size:17px;text-align:left}}
+.two{display:flex;gap:8px 18px;flex-wrap:wrap;justify-content:center}#nx{position:absolute;left:0;right:0;top:52px;text-align:center;font-weight:800;font-size:17px;color:var(--sun)}@media(max-height:480px){.touch #hint{left:170px;right:130px}.touch #hint span{font-size:16px;line-height:1.2}}#lt span{width:auto!important;min-width:34px;padding:5px 7px;text-align:center}#pos{font-variant-numeric:tabular-nums}#bL p.on::before{background:#1c9c8c;box-shadow:none!important}@media(max-height:480px){.two{gap:8px}.two button{min-height:40px;padding:6px 13px}}@media(max-height:480px){#end .card{width:min(660px,94vw);display:grid;grid-template-columns:1fr 1fr;column-gap:26px;align-items:center;align-content:center}#end .card>*{grid-column:1;margin-top:0;margin-bottom:0}#end #eL{grid-column:2;grid-row:1/5}#end #eD{grid-column:2;grid-row:5/8}#end .go{justify-self:center;margin:10px 0 4px}}#tr{font-variant-numeric:tabular-nums}.tb button{display:inline-grid;place-items:center}#hint span{text-wrap:balance}
+</style></head><body>
+<div id="spd"></div><div id="wht"></div>
+<div id="hud">
+ <div id="nx" aria-live="polite"></div>
+ <div id="sc"><span id="pts">0</span><small id="mul"></small></div>
+ <div id="pl"><span id="pos"></span></div>
+ <div class="tb"><button id="bM" aria-label="Mute sound"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4.5v-15L7 9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.4a8 8 0 0 1 0 11.2"/></svg></button><button id="bP" aria-label="Pause">II</button></div>
+ <div id="mt"><div id="lt" aria-label="Wave scores"></div><div id="bar"><i></i></div><div id="sp"></div></div>
+ <div id="cd"></div><div id="tr" aria-live="polite"></div><div id="hint"><span></span></div>
+ <div id="pad"><div id="zone"><div id="stk"><i></i></div></div><button id="bB">PUMP</button><button id="bJ">TRICK</button></div>
+</div>
+<div class="ov" id="start">
+ <div><h1 class="logo">Baltic<br> Surf</h1><p class="sub">Four breaks, one wood board. Ride the tube, hit the lip, get out clean.</p></div>
+ <div class="low"><div id="runs" role="group" aria-label="Break"></div>
+  <div class="two"><div class="seg" id="mode" role="group" aria-label="Game type"></div><div class="seg" id="diff" role="group" aria-label="Difficulty"></div></div>
+  <button class="go" id="go" disabled>Loading</button>
+  <div class="how" id="how"><b>D A</b> climb and drop, <b>S</b> stall, <b>W</b> run ahead, <b>Space</b> trick, <b>Shift</b> pump</div>
+  <div class="seg"><button class="lnk" id="bk">Trick book</button><button class="lnk" id="home">All worlds</button></div></div>
+</div>
+<div class="ov" id="pause" hidden><div class="card"><h2>Between sets</h2><p>The ocean will wait.</p><button class="go" id="re">Resume</button><div><button class="lnk" id="p2">Restart</button><button class="lnk" id="p3">Pick a break</button></div></div></div>
+<div class="ov" id="end" hidden><div class="card"><h2 id="eH"></h2><div id="eW"></div><div class="big" id="eS"></div><div id="eB"></div><ol id="eL"></ol><dl id="eD"></dl><button class="go" id="ag">Ride again</button><div><button class="lnk" id="cv">Menu</button></div></div></div>
+<div class="ov" id="book" hidden style="z-index:7;background:#06202cb3"><div class="card"><h2 id="bT"></h2><div id="bL"></div><button class="go" id="bX">Close</button></div></div>
+<script src="surf/surfer.js"></script>
+<script>
+/* Three.js r128: local copy when installed, a CDN otherwise */
+{const L=['three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'],go=document.getElementById('go'),sub=document.querySelector('.sub');
+const next=i=>{if(i>=L.length){go.textContent='Offline';sub.textContent='The 3D library could not load. Check your connection and reload.';return}
+ const s=document.createElement('script');s.src=L[i];s.onerror=()=>next(i+1);s.onload=()=>window.THREE?setTimeout(()=>{try{boot()}catch(e){console.error(e);go.textContent='No 3D';sub.textContent='This browser could not start 3D graphics. ('+e.message+')'}},30):next(i+1);document.head.append(s)};
+addEventListener('load',()=>next(0))}
+</script>
+<script src="surf/game.js"></script>
+</body></html>

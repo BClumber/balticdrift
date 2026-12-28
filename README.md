@@ -8,6 +8,8 @@ Play or install: https://bclumber.github.io/balticdrift/
 
 `snow.html` is Baltic Shred, the snowboard game opened from the same menu. Its code and art are in `snow/`.
 
+`surf.html` is Baltic Surf, the surfing game. Its code and art are in `surf/`. The home screen pictures are in `home/`.
+
 `pocket.html` and the files in `pk/` are Baltic Pocket, a pixel side-scroller on a plywood handheld, opened from the same menu.
 
 Plain static files, no build step. The 3D library (Three.js r128, MIT) is included so the game works offline.

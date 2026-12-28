@@ -57,6 +57,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}button:focus-visible{o
 @media(max-width:360px){#runs button{font-size:16px;padding:7px}}
 @media(prefers-reduced-motion:reduce){#tr.a{animation-timing-function:step-end}}
 @media(orientation:portrait) and (max-width:600px){.touch #hint{bottom:192px;right:120px;font-size:17px;text-align:left}}
+.two{display:flex;gap:8px 18px;flex-wrap:wrap;justify-content:center}@media(max-height:480px){.two button{min-height:40px;padding:6px 13px}}
 </style></head><body>
 <div id="spd"></div><div id="wht"></div>
 <div id="hud">
@@ -71,10 +72,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}button:focus-visible{o
 <div class="ov" id="start">
  <div><h1 class="logo">Baltic<br> Shred</h1><p class="sub">Big mountain. Bigger air. Land your tricks to earn boost.</p></div>
  <div class="low"><div id="runs" role="group" aria-label="Mountain"></div>
-  <div class="seg" id="mode" role="group" aria-label="Game type"></div>
+  <div class="two"><div class="seg" id="mode" role="group" aria-label="Game type"></div><div class="seg" id="diff" role="group" aria-label="Difficulty"></div></div>
   <button class="go" id="go" disabled>Loading</button>
   <div class="how" id="how"><b>A D</b> steer and spin, <b>W S</b> flip, <b>Space</b> jump then grab, <b>Shift</b> boost</div>
-  <div class="seg"><button class="lnk" id="bk">Trick book</button><button class="lnk" id="home">Back to Baltic Drift</button></div></div>
+  <div class="seg"><button class="lnk" id="bk">Trick book</button><button class="lnk" id="home">All worlds</button></div></div>
 </div>
 <div class="ov" id="pause" hidden><div class="card"><h2>Chairlift break</h2><p>The mountain isn't going anywhere.</p><button class="go" id="re">Resume</button><div><button class="lnk" id="p2">Restart run</button><button class="lnk" id="p3">Pick a mountain</button></div></div></div>
 <div class="ov" id="end" hidden><div class="card"><h2 id="eH"></h2><div id="eW"></div><div class="big" id="eS"></div><div id="eB"></div><ol id="eL"></ol><dl id="eD"></dl><button class="go" id="ag">Ride again</button><div><button class="lnk" id="nx">Next mountain</button><button class="lnk" id="cv">Menu</button></div></div></div>
