@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}button:focus-visible{o
 #sc{position:absolute;left:16px;top:10px;font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}#sc small{display:block;font-size:17px;margin-top:5px}
 #pl{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:40px;font-weight:800;font-style:italic;line-height:1}#pl small{display:block;font-size:16px;font-style:normal;font-variant-numeric:tabular-nums;margin-top:3px}
 .tb{position:absolute;right:12px;top:10px;display:flex;gap:8px;pointer-events:auto}.tb button{width:46px;height:44px;border-radius:10px;background:#0b1c3094;font-size:14px}
-#pg{position:absolute;right:15px;top:74px;width:5px;height:min(30vh,230px);border-radius:3px;background:#ffffff59}#pg i{position:absolute;left:-4px;width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 2px #0b1c30;margin-top:-6px}#pg i.me{width:19px;height:19px;left:-7px;margin-top:-9px;box-shadow:0 0 0 3px #fff}
+#pg{position:absolute;right:15px;top:74px;width:5px;height:min(30vh,230px);border-radius:3px;background:#ffffff59}#pg i{position:absolute;left:-4px;width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 2px #0b1c30;margin-top:-6px}#pg i.me{width:23px;height:7px;left:-9px;margin-top:-3px;border-radius:4px;background:#fff!important;box-shadow:0 0 0 2px #0b1c30}
 #tr{position:absolute;left:12px;right:12px;top:25%;text-align:center;font-weight:800;font-style:italic;font-size:clamp(23px,6.2vw,48px);text-wrap:balance;line-height:1.02;text-shadow:0 2px 0 #0b1c30,0 4px 18px #04121f;opacity:0}#tr b{display:block;color:var(--sun);font-size:1.15em}
 #tr.a{animation:pop 1.7s ease-out}#tr.live{opacity:1}#cd{position:absolute;left:0;right:0;top:24%;text-align:center;font-weight:800;font-style:italic;font-size:clamp(100px,30vw,220px);line-height:1;text-shadow:0 5px 0 #2c5f86,0 10px 40px #04121f}
 @keyframes pop{0%{opacity:0;transform:scale(1.45)}9%{opacity:1;transform:none}76%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
@@ -56,6 +56,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}button:focus-visible{o
 @media(max-height:480px){.logo{font-size:44px}.logo br{display:none}.sub{display:none}#runs button{min-height:54px}.go{font-size:23px;padding:10px 40px 12px}.low{gap:8px}.how{display:none}#hint{bottom:16px}#bJ{width:104px;height:104px}#bB{bottom:128px}#tr{top:24%;font-size:27px}.card{padding:12px 20px}.card h2{font-size:26px}.card .big{font-size:32px}.card ol{font-size:14px;margin:2px 0}.card dl{margin:4px 0 8px;font-size:14px}}
 @media(max-width:360px){#runs button{font-size:16px;padding:7px}}
 @media(prefers-reduced-motion:reduce){#tr.a{animation-timing-function:step-end}}
+@media(orientation:portrait) and (max-width:600px){.touch #hint{bottom:192px;right:120px;font-size:17px;text-align:left}}
 </style></head><body>
 <div id="spd"></div><div id="wht"></div>
 <div id="hud">
