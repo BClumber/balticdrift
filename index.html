@@ -52,6 +52,19 @@ text-shadow:0 1px 0 #6b3d1c,0 2px 0 #e2bf86,0 3px 0 #e2bf86,0 4px 0 #6b3d1c,0 5p
 #home i{font-style:normal;color:#f5dcae}#home small{font-size:16px;font-weight:600;color:#fff;margin-top:5px;text-shadow:0 1px 8px #000}
 #home #hPocket::before{image-rendering:pixelated}#home button:first-child{padding-top:env(safe-area-inset-top)}#home button:last-child{padding-bottom:max(14px,env(safe-area-inset-bottom))}
 @media(min-aspect-ratio:1/1){#home{grid-template-rows:none;grid-template-columns:repeat(4,1fr)}#home button{padding-bottom:max(18px,env(safe-area-inset-bottom))}#home b{font-size:clamp(24px,3.9vw,64px)}#home b i{display:block}}
+#home{grid-template-rows:repeat(4,1fr) auto}
+#home #hKids{min-height:78px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:10px max(20px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom))}
+#home #hSurf{padding-bottom:14px}#home #hKids::after,#kids .t::after{background:linear-gradient(90deg,#0c2a4ed9,#0c2a4e8c 45%,#0000 78%)}#home #hKids::before{background-position:50% 46%}
+#home #hKids b,#kids header b{font-size:clamp(26px,7vw,34px);color:#ffd447}#home #hKids small{margin:0}
+@media(min-aspect-ratio:1/1){#home{grid-template-rows:1fr auto}#home #hKids{grid-column:1/-1;min-height:64px}#home #hKids b{font-size:28px}}
+#kids{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;background:#0c2a4e}#kids[hidden]{display:none}
+#kids header{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-left)) 8px}#kids b{font-weight:800;line-height:1;text-transform:uppercase;letter-spacing:-.015em}
+#kids #kBack{width:48px;height:48px;border-radius:50%;background:#ffffff1f;color:#fff;font-size:26px;line-height:1;display:grid;place-items:center}
+#kids main{flex:1;min-height:0;display:grid;grid-auto-rows:1fr;gap:4px}
+#kids .t{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;padding:0 max(20px,env(safe-area-inset-left)) max(24px,env(safe-area-inset-bottom));background:#1a4a80;color:#fff}
+#kids .t::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--i) 50% 50%/cover}#kids .t::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000 58%,#0c2a4ed0)}
+#kids .t b{font-size:clamp(34px,10vw,60px);text-shadow:0 2px 14px #0c2a4e}#kids .t i{font-style:normal;color:#ffd447}#kids .t small{font-size:18px;font-weight:600;margin-top:6px;text-shadow:0 1px 8px #0c2a4e}#kids button:focus-visible{outline-offset:-5px}
+@media(min-aspect-ratio:1/1){#kids .t{--i:var(--w)!important}#kids .t b{font-size:clamp(30px,6vw,60px)}}
 @media(prefers-reduced-motion:reduce){#home button::before{transition:none}}
 .gor{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}.wd{min-height:46px;padding:8px 18px;border-radius:8px;background:#2a1509d9;box-shadow:inset 0 0 0 2px #8a5a30;font-weight:700}
 #toast.n{font-size:min(19vw,34vh,190px);white-space:nowrap}
@@ -119,6 +132,11 @@ ol li.me{background:#2a1509;color:#f5dcae;font-weight:800}ol[hidden]{display:non
  <button id="hShred" style="--i:url(home/shred.jpg)"><b>Baltic <i>Shred</i></b><small>Snowboard the mountain</small></button>
  <button id="hPocket" style="--i:url(home/pocket.png)"><b>Baltic <i>Pocket</i></b><small>Jump through the shop</small></button>
  <button id="hSurf" style="--i:url(home/surf.jpg)"><b>Baltic <i>Surf</i></b><small>Ride the tube</small></button>
+ <button id="hKids" style="--i:url(home/kids-strip.jpg)"><b>Kids</b><small>Games for little ones</small></button>
+</div>
+<div id="kids" role="group" aria-label="Kids games" hidden>
+ <header><button id="kBack" aria-label="Back to all the worlds">&#8249;</button><b>Kids</b></header>
+ <main><button class="t" id="kWipe" style="--i:url(home/kids-wipe.jpg);--w:url(home/kids-wipe-wide.jpg)"><b>Wipe the <i>Snow</i></b><small>Find the hidden trains</small></button></main>
 </div>
 <div class="ov" id="start">
  <div><h1 class="logo">Baltic <br>Drift</h1><p class="sub">Race five rivals through the world's biggest wood shop.</p></div>
@@ -920,8 +938,10 @@ b.onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;b.hidden=true
 let b=null,f=null;const H=document.getElementById('home'),home=v=>{H.hidden=!v;window.__home=v?1:0;document.getElementById('start').inert=!!v};home(!/[?&]drift\b/.test(location.search));
 const close=()=>{if(f){f.remove();f=null;window.__shred=0;b.focus()}};
 document.getElementById('hDrift').onclick=()=>{home(false);document.getElementById('go').focus({preventScroll:true})};document.getElementById('hm').onclick=()=>{if(window.BALTIC)BALTIC.hush();home(true);document.getElementById('hDrift').focus()};
-for(const[id,pg,nm]of[['hShred','snow.html','Baltic Shred'],['hPocket','pocket.html','Baltic Pocket'],['hSurf','surf.html','Baltic Surf']])document.getElementById(id).onclick=e=>{b=e.currentTarget;if(window.BALTIC)BALTIC.hush();if(/github\.io$|^localhost$/.test(location.hostname)&&window.parent===window){location.href=pg;return}
+for(const[id,pg,nm]of[['hShred','snow.html','Baltic Shred'],['hPocket','pocket.html','Baltic Pocket'],['hSurf','surf.html','Baltic Surf'],['kWipe','kids/wipe/index.html','Wipe the Snow']])document.getElementById(id).onclick=e=>{b=e.currentTarget;if(window.BALTIC)BALTIC.hush();if(/github\.io$|^localhost$/.test(location.hostname)&&window.parent===window){location.href=pg;return}
  window.__shred=1;f=document.createElement('iframe');f.src=pg;f.name='balticshred';f.title=nm;f.allow='autoplay; fullscreen';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;background:#0b1c30';document.body.append(f);f.onload=()=>f&&f.contentWindow.focus()};
+const K=document.getElementById('kids'),kids=v=>{K.hidden=!v;H.inert=v;document.getElementById(v?'kWipe':'hKids').focus({preventScroll:true})};document.getElementById('hKids').onclick=()=>kids(true);document.getElementById('kBack').onclick=()=>kids(false);
+K.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();kids(false)}});if(/[?&]kids\b/.test(location.search)){kids(true);try{history.replaceState(null,'',location.pathname)}catch{}}
 addEventListener('message',e=>{if(f&&e.source===f.contentWindow&&e.data==='baltic-home')close()});
 }
 </script></body></html>

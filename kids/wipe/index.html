@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Wipe the Snow</title>
+<link rel="icon" href="../../icon-192.png">
+<meta name="claude:search" content="A toddler game where you wipe a screen full of deep snow away with a mitten to find the wooden toy hiding underneath: steam, fast, subway, freight, trolley and snow plow trains, plus a truck, puppy, house, duck and dinosaur. Fresh snow keeps falling and covers it again if you are slow. Photo-like miniature worlds, a train that drives away when you win, no reading and no way to lose. Also known as a scratch and reveal or peekaboo game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#dcebf8;font:600 22px/1.3 "Arial Rounded MT Bold",system-ui,sans-serif;color:#17375e}
+body{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hit{position:absolute;inset:0;touch-action:none}
+#word{position:absolute;top:max(3.4vh,env(safe-area-inset-top));left:0;right:0;display:grid;place-items:center;pointer-events:none;transform:translateY(-280%) rotate(-3deg);transition:transform .3s ease-in;margin:0;padding:0 16px;text-align:center}
+#word img{height:clamp(46px,min(9.5vh,12.5vw),104px);max-width:calc(100vw - 134px);object-fit:contain;filter:drop-shadow(0 7px 6px rgba(20,35,60,.34))}
+.won #word{transform:none;transition:transform .75s cubic-bezier(.3,1.7,.45,1) .12s}
+#mitt{position:absolute;left:0;top:0;width:clamp(74px,17vmin,128px);pointer-events:none;opacity:0;transition:opacity .22s;will-change:transform}
+#mitt img{display:block;width:100%;filter:drop-shadow(5px 11px 7px rgba(25,45,80,.36))}
+button{position:absolute;border:0;border-radius:50%;padding:0;cursor:pointer;display:grid;place-items:center;touch-action:manipulation;background:none}
+button:focus-visible{outline:5px solid #17375e;outline-offset:3px}
+#go,#again{bottom:max(24px,env(safe-area-inset-bottom));width:clamp(94px,22vmin,136px);aspect-ratio:1;transform:scale(0);visibility:hidden;transition:transform .2s,visibility 0s .2s;filter:drop-shadow(0 8px 7px rgba(20,35,60,.4))}
+#go img,#again img{width:100%;display:block;transition:transform .1s}
+#go:active img,#again:active img{transform:translateY(4px) scale(.95)}
+.ready #go,.ready #again{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.3,1.7,.45,1)}
+.ready #go{transition-delay:.12s}
+#go{left:calc(50% + 12px)}#again{right:calc(50% + 12px)}
+#mute{top:max(12px,env(safe-area-inset-top));right:12px;width:46px;height:46px;background:#ffffffd0;box-shadow:0 2px 6px #17375e33}
+#mute svg{width:58%;height:58%}
+#home{top:calc(max(12px,env(safe-area-inset-top)) + 58px);right:12px;width:46px;height:46px;background:#ffffffd0;box-shadow:0 2px 6px #17375e33}
+#home svg{position:absolute;inset:0;width:100%;height:100%}#ring{stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .2s}#home.held #ring{stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
+#hint{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 63px);right:68px;padding:7px 14px;border-radius:20px;background:#fffffff0;font-size:16px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}#hint.on{opacity:1}
+@media (orientation:landscape){#word{justify-items:start;padding-left:max(26px,env(safe-area-inset-left))}#word img{height:clamp(44px,14vh,104px);max-width:40vw}#go{left:auto;right:max(24px,env(safe-area-inset-right))}#again{right:auto;left:max(24px,env(safe-area-inset-left))}#go,#again{width:clamp(84px,19vmin,136px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="view" aria-hidden="true"></canvas>
+<div id="hit" role="img" aria-label="Snow. Wipe it away to find the picture."></div>
+<div id="word" aria-live="polite"></div>
+<div id="mitt"><img src="ui/mitten.webp" alt="" draggable="false"></div>
+<button id="again" aria-label="Snow again"><img src="ui/again.webp" alt="" draggable="false"></button>
+<button id="go" aria-label="Next picture"><img src="ui/go.webp" alt="" draggable="false"></button>
+<button id="mute" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 60 60" fill="none" stroke="#17375e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 23v14h10l14 12V11L18 23z" fill="#17375e"/><path id="on" d="M42 22q6 8 0 16M50 14q12 16 0 32"/><path id="off" d="M42 23l13 14M55 23L42 37" style="display:none"/></svg></button>
+<div id="hint" role="status"></div>
+<button id="home" aria-label="Hold to go back to the games"><svg viewBox="0 0 46 46" fill="none" stroke="#17375e" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"><path d="M13 23l10-9 10 9M16.500 21.500V32h13V21.500"/><circle id="ring" cx="23" cy="23" r="21" pathLength="100" stroke="#e2383f" stroke-width="4" transform="rotate(-90 23 23)"/></svg></button>
+<script>{ // grown-ups hold for a second to leave; a toddler's tap only shows the hint
+const b=document.getElementById('home'),h=document.getElementById('hint');let t=0,u=0;
+const leave=()=>{if(parent!==window&&window.name==='balticshred')parent.postMessage('baltic-home','*');else location.href='../../index.html?kids'};
+const down=()=>{if(t)return;b.classList.add('held');t=setTimeout(leave,1000)},up=()=>{if(!t)return;clearTimeout(t);t=0;b.classList.remove('held');h.textContent='Hold to go home';h.classList.add('on');clearTimeout(u);u=setTimeout(()=>h.classList.remove('on'),1600)};
+b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}down()});for(const n of['pointerup','pointercancel'])b.addEventListener(n,up);
+b.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat)down()});b.addEventListener('keyup',up);b.addEventListener('blur',up);addEventListener('pageshow',()=>{clearTimeout(t);t=0;b.classList.remove('held')});
+}</script>
+<script src="scenes.js"></script>
+<script src="game.js"></script>
+</body></html>
