@@ -53,16 +53,20 @@ function setup() {
     vec2 d=vec2(a+c*.4-.7,b+c*.4-.7)+normalize(r+1e-4)*rg*.30;vec3 k=textureLod(t,uv+d*w*vec2(.011,.0085),0.).rgb;
     float crest=smoothstep(.10,.34,(a-.5)+(b-.5)+(c-.5)*.6+rg*.22);vec3 base=texture(t,uv).rgb;o=vec4(mix(base,k+crest*vec3(.10,.13,.15)*(.6+k),w),1);}`);
   // ---- snow: first fall, swipe, clump, settle
-  G.fill = prog(QUAD, `in vec2 uv,q;uniform sampler2D n,toy;uniform vec2 size;uniform vec4 tb;uniform float seed;void main(){vec2 p=uv*size/300.;
+  G.fill = prog(QUAD, `in vec2 uv,q;uniform sampler2D n;uniform vec2 size;uniform float seed;void main(){vec2 p=uv*size/300.;
     float h=1.12+.62*(texture(n,p*.13+seed).r-.5)+.34*(texture(n,p*.34+seed*1.7).r-.5)+.10*(texture(n,p*.8+seed).g-.5);
-    vec2 t=(uv-tb.xy)/(tb.zw-tb.xy);float a=0.;for(int i=0;i<40;i++){float g=float(i)*2.4;vec2 k=t+vec2(cos(g),sin(g)*(tb.z-tb.x)*size.x/((tb.w-tb.y)*size.y))*sqrt(float(i)/40.)*.075-vec2(0.,.02);if(k.x>0.&&k.x<1.&&k.y>0.&&k.y<1.)a+=textureLod(toy,k,3.).a;}
-    a/=40.;h+=.46*a*a*(3.-2.*a);o=vec4(h,0,0,1);}`);
+    o=vec4(h,h,0,1);}`);
   G.swipe = prog(QUAD, `in vec2 uv,q;uniform sampler2D n;uniform vec2 size,A,Bp;uniform float R,seed;void main(){vec2 p=uv*size;vec2 d=Bp-A;float L=dot(d,d);float t=L>0.?clamp(dot(p-A,d)/L,0.,1.):0.;vec2 c=p-A-d*t;float l=length(c);
     float n1=texture(n,p/210.+seed*.0).g-.5,n2=texture(n,p/74.).b-.5;float e=l+n1*R*.62+n2*R*.13;
     vec2 dir=L>1.?d/sqrt(L):vec2(1,0);vec2 st=vec2(dot(p,dir)/520.,dot(p,vec2(-dir.y,dir.x))/46.);float str=smoothstep(.60,.80,texture(n,st+seed).b)*smoothstep(.25,.8,l/R);
     float keep=smoothstep(R*.74,R*1.10,e);float f=mix(str*.10,1.,keep);f*=1.+.24*smoothstep(R*1.0,R*1.13,e)*(1.-smoothstep(R*1.18,R*1.62,e))*(1.+n2*2.2);o=vec4(f,1,1,1);}`);
-  G.clump = prog(QUAD, `in vec2 uv,q;uniform sampler2D n;uniform float seed,amt;void main(){vec2 c=q*2.-1.;float l=length(c);float a=atan(c.y,c.x);float e=l+(texture(n,q*.42+seed).g-.5)*.75+(texture(n,q*1.1+seed).b-.5)*.32;float b=1.-smoothstep(.35,.78,e);b*=(1.15-.85*l*l)*(.8+.4*texture(n,q*.35+seed*2.).g);float dust=(1.-smoothstep(.6,1.,l))*smoothstep(.62,.8,texture(n,q*1.7+seed).b)*.35;o=vec4((b+dust)*amt,0,0,1);}`);
-  G.settle = prog(QUAD, `in vec2 uv,q;uniform sampler2D t;uniform vec2 px;uniform float melt;void main(){float h=texture(t,uv).r;float a=(texture(t,uv+vec2(px.x,0)).r+texture(t,uv-vec2(px.x,0)).r+texture(t,uv+vec2(0,px.y)).r+texture(t,uv-vec2(0,px.y)).r)*.25;float k=smoothstep(.35,1.,abs(a-h));h=mix(h,a,.05+.25*k);float m=0.;for(int i=0;i<8;i++){float a=float(i)*.785;m+=texture(t,uv+vec2(cos(a),sin(a))*px*9.).r;}if(h<.16||m*.125<.30)h=max(0.,h-melt*(m*.125<.30?5.:1.));h=min(h,mix(h,2.1,.08));o=vec4(h,0,0,1);}`);
+  G.settle = prog(QUAD, `in vec2 uv,q;uniform sampler2D t,n;uniform vec2 px,size,sd;uniform float melt,fall;
+    float fl(vec2 p,float g,vec2 s,float r0,float r1,float pr){vec2 c=floor(p/g);vec4 k=texelFetch(n,ivec2(mod(c+floor(s*256.),256.)),0),j=texelFetch(n,ivec2(mod(c*3.+floor(s.yx*256.)+97.,256.)),0);float r=mix(r0,r1,k.b);vec2 m=(c+.5)*g+(j.ra-.5)*(g-r)*1.;return step(1.-pr,fract(k.a*7.3+j.a*13.7+s.x*5.1))*(1.-smoothstep(r*.45,r,length(p-m)));}
+    void main(){vec2 hh=texture(t,uv).rg;float h=hh.x,lv=hh.y;float a=(texture(t,uv+vec2(px.x,0)).r+texture(t,uv-vec2(px.x,0)).r+texture(t,uv+vec2(0,px.y)).r+texture(t,uv-vec2(0,px.y)).r)*.25;float k=smoothstep(.35,1.,abs(a-h));h=mix(h,a,.05+.25*k);float m=0.;for(int i=0;i<8;i++){float a=float(i)*.785;m+=texture(t,uv+vec2(cos(a),sin(a))*px*9.).r;}if(h<.16||m*.125<.30)h=max(0.,h-melt*(m*.125<.30?5.:1.));
+    if(fall>0.){vec2 p=uv*size+sd*700.;float cs=.8+sd.x*.6;p=mat2(cos(cs),sin(cs),-sin(cs),cos(cs))*p;
+      float f=fl(p,5.,sd,1.4,2.6,fall*2.2)+fl(p+2.7,7.,sd.yx,2.2,3.7,fall*1.6),room=1.-smoothstep(lv*.72,lv,h);
+      h+=f*.42*room+fall*.6*smoothstep(.25,.7,max(h,m*.125))*room;h=mix(h,lv,min(1.,fall*1.3)*smoothstep(.55,.85,h/lv));}
+    h=min(h,mix(h,2.1,.08));o=vec4(h,lv,0,1);}`);
   const SNOW = `in vec2 uv,q;uniform sampler2D t,n;uniform vec2 size;uniform float time;uniform vec3 lit,dim,tint;
     float H(vec2 u){return texture(t,u).r;}
     void main(){vec2 px=1./size,p=uv*size;float h=H(uv);
@@ -99,7 +103,7 @@ function setup() {
         vec2 w=q*.17+sd;float v=texture(n,w+age*.05).r*.62+texture(n,w*2.3-age*.08).g*.38;float e=(1.-l*1.15)*1.05+(v-.5)*2.5-.10-age*.55;float a=smoothstep(0.,.72,e)*smoothstep(1.,.66,l)*col.a;float v2=texture(n,w+age*.05+vec2(.035,.045)).r*.62+texture(n,(w+vec2(.035,.045))*2.3-age*.08).g*.38;float d=clamp(.70+(v-v2)*2.1-dot(q,vec2(.42,.62))*.42,0.,1.);vec3 c=mix(vec3(.66,.72,.82),vec3(1.),d)*col.rgb;o=vec4(c*a,a);}
       else { // paper confetti
         float a=1.-smoothstep(.56,.68,max(abs(q.x),abs(q.y)));o=vec4(col.rgb*(.72+.28*q.y),1.)*a*col.a;}}`);
-  pvao = gl.createVertexArray(); gl.bindVertexArray(pvao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); pbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferData(gl.ARRAY_BUFFER, 600 * 48, gl.DYNAMIC_DRAW);
+  pvao = gl.createVertexArray(); gl.bindVertexArray(pvao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); pbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferData(gl.ARRAY_BUFFER, 900 * 48, gl.DYNAMIC_DRAW);
   ['a', 'b', 'c'].forEach((n, i) => { const l = gl.getAttribLocation(G.part.P, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(l, 1) }); gl.bindVertexArray(vao);
 }
 const use = g => { gl.useProgram(g.P); cur = g }; let cur;
@@ -134,7 +138,7 @@ function fit() {
 }
 const toyBox = () => { const t = SC[now].toy; return [X(t[0]), Y(t[1]), X(t[2]), Y(t[3])] };
 function cover() {
-  const st = store[SC[now].id]; gl.bindFramebuffer(gl.FRAMEBUFFER, hA.f); gl.viewport(0, 0, sw, sh); gl.disable(gl.BLEND); use(G.fill); T('n', noise, 0); T('toy', st && st._toy ? st._toy.t : noise, 1); U('size', W, H); U('seed', Math.random()); const t = toyBox(); st && st._toy ? U('tb', ...t) : U('tb', 9, 9, 10, 10); quad([0, 0, 1, 1]);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, hA.f); gl.viewport(0, 0, sw, sh); gl.disable(gl.BLEND); use(G.fill); T('n', noise, 0); U('size', W, H); U('seed', Math.random()); const t = toyBox(); quad([0, 0, 1, 1]);
   const x0 = Math.max(12, t[0] * W), x1 = Math.min(W - 12, t[2] * W), y0 = Math.max(12, t[1] * H), y1 = Math.min(H - 12, t[3] * H), g = Math.max(18, R * .72), n = Math.max(6, Math.round((x1 - x0) / g)), m = Math.max(5, Math.round((y1 - y0) / g)); cells = [];
   for (let a = 0; a < n; a++) for (let b = 0; b < m; b++) cells.push({ x: x0 + (x1 - x0) * (a + .5) / n, y: y0 + (y1 - y0) * (b + .5) / m, on: 1 }); total = left = cells.length;
 }
@@ -143,42 +147,36 @@ function cover() {
 function into(g) { gl.bindFramebuffer(gl.FRAMEBUFFER, hA.f); gl.viewport(0, 0, sw, sh); gl.enable(gl.BLEND); use(g); T('n', noise, 0) }
 function wipe(x0, y0, x1, y1, soft) {
   into(G.swipe); gl.blendFunc(gl.ZERO, gl.SRC_COLOR); const m = R * 2.1, b = [Math.min(x0, x1) - m, Math.min(y0, y1) - m, Math.max(x0, x1) + m, Math.max(y0, y1) + m]; U('size', W, H); U('A', x0, H - y0); U('Bp', x1 + .01, H - y1); U('R', R); U('seed', (x0 * .013 + y0 * .007) % 1); quad([b[0] / W, b[1] / H, b[2] / W, b[3] / H], [b[0] / W, 1 - b[1] / H, b[2] / W, 1 - b[3] / H]);
-  const dx = x1 - x0, dy = y1 - y0, l = dx * dx + dy * dy || 1; let got = 0; for (const c of cells) if (c.on) { const t = clamp(((c.x - x0) * dx + (c.y - y0) * dy) / l, 0, 1), u = c.x - x0 - t * dx, v = c.y - y0 - t * dy; if (u * u + v * v < R * R * .92) { c.on = 0; left--; got++ } }
+  const dx = x1 - x0, dy = y1 - y0, l = dx * dx + dy * dy || 1; let got = 0; for (const c of cells) if (c.on || c.h) { const t = clamp(((c.x - x0) * dx + (c.y - y0) * dy) / l, 0, 1), u = c.x - x0 - t * dx, v = c.y - y0 - t * dy; if (u * u + v * v < R * R * .92) { c.h = 0; if (c.on) { c.on = 0; left--; got++ } } }
   const len = Math.sqrt(l), fresh = snowAt(x1, y1, dx, dy); if (len > 2 && !soft) { load_ = Math.min(1, load_ + fresh * len * .011); const f = Math.min(1, len / 18); push = [x1, y1, mix(push[2], dx / len, f), mix(push[3], dy / len, f)] } if (!calm && len > 2) { const n = Math.min(5, 1 + len / 14) * (soft ? .5 : 1) * fresh; for (let k = 0; k < n; k++) spray(x1, y1, dx / len, dy / len, Math.min(9, 2 + len * .16)) }
   if (!won && !soft && left / total <= .15) win()
 }
 let seen = new Map; const snowAt = (x, y, dx, dy) => { const k = (x / 26 | 0) + '_' + (y / 26 | 0), v = seen.get(k) || 0; seen.set(k, Math.min(4, v + 1)); return [1, .5, .2, .08, .08][v] };
-function land(d) {
-  into(G.clump); gl.blendFunc(gl.ONE, gl.ONE); const r = d.r * 1.65; U('seed', d.s); U('amt', .92); quad([(d.x - r) / W, (d.y - r) / H, (d.x + r) / W, (d.y + r) / H]);
-  for (const c of cells) if (!c.on && Math.hypot(c.x - d.x, c.y - d.y) < d.r * .75) { c.on = 1; left++ }
-  for (const k of [...seen.keys()]) { const [a, b] = k.split('_'); if (Math.hypot(a * 26 + 13 - d.x, b * 26 + 13 - d.y) < d.r) seen.delete(k) }
-  if (!calm) for (let k = 0; k < 9; k++) { const a = rnd(0, 6.28), v = rnd(.6, 2.6); add({ k: k < 3 ? 0 : 1, x: d.x + Math.cos(a) * d.r * .7, y: d.y + Math.sin(a) * d.r * .6, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7 - .8, r: k < 3 ? rnd(3, 6) : rnd(9, 20), g: k < 3 ? .2 : .01, life: k < 3 ? 34 : 40, a: k < 3 ? 1 : .55 }) } play(Math.random() < .5 ? 'plop' : 'plop2', .35, 0, rnd(.85, 1.2))
-}
-let settleT = 0; function settle(dt) { settleT += dt; if (settleT < 30) return; const m = settleT / 1000 * .11; settleT = 0; gl.bindFramebuffer(gl.FRAMEBUFFER, hB.f); gl.viewport(0, 0, sw, sh); gl.disable(gl.BLEND); use(G.settle); T('t', hA.t, 0); U('px', 1 / sw, 1 / sh); U('melt', m); quad([0, 0, 1, 1], [0, 1, 1, 0]);[hA, hB] = [hB, hA] }
+let settleT = 0; function settle(dt) { settleT += dt; if (settleT < 30) return; const m = settleT / 1000 * .11; settleT = 0; gl.bindFramebuffer(gl.FRAMEBUFFER, hB.f); gl.viewport(0, 0, sw, sh); gl.disable(gl.BLEND); use(G.settle); T('t', hA.t, 0); T('n', noise, 1); U('px', 1 / sw, 1 / sh); U('size', W, H); U('sd', Math.random(), Math.random()); U('fall', snowNow ? pour * m / .11 : 0); U('melt', snowNow ? 0 : m); quad([0, 0, 1, 1], [0, 1, 1, 0]);[hA, hB] = [hB, hA] }
 
 /* ---------- particles ---------- */
-const P = [], buf = new Float32Array(600 * 12); let flakes = [], drops = [];
+const P = [], buf = new Float32Array(900 * 12); let flakes = [];
 const add = p => { if (P.length < 460) { p.age = 0; p.s = Math.random(); p.rot = rnd(0, 6.28); p.vr = p.vr || rnd(-.08, .08); p.c = p.c || [1, 1, 1]; P.push(p) } };
 function spray(x, y, dx, dy, v) { const side = Math.random() < .5 ? 1 : -1, a = rnd(0, 1); if (Math.random() < .62) add({ k: 0, x: x + dx * R * .6 - dy * side * R * a, y: y + dy * R * .6 + dx * side * R * a, vx: dx * v * rnd(.3, .9) - dy * side * rnd(0, 2.4), vy: dy * v * rnd(.3, .9) + dx * side * rnd(0, 2.4) - rnd(.5, 2.6), r: rnd(2.5, 9) * (Math.random() < .12 ? 1.7 : 1), g: .34, life: 60, a: 1 }); else add({ k: 1, x: x + rnd(-R, R) * .7, y: y + rnd(-R, R) * .7, vx: dx * v * .3, vy: dy * v * .3 - .3, r: rnd(12, 30), g: .012, life: 34, a: .5 }) }
 function puff(x, y, big = 1, vx = 0, vy = -1) { add({ k: 2, x: x + rnd(-3, 3), y, vx: vx + rnd(-.18, .18), vy: vy * rnd(.8, 1.2), r: 15 * S * 2.4 * big * rnd(.7, 1.35), grow: .60 * S * 2.4 * big, g: -.004, life: rnd(110, 155), a: .62, drag: .985, c: SC[now].steam || [1, 1, 1], vr: rnd(-.006, .006) }) }
 const particle = (a, i, x, y, r, k, rot, s, age, asp, c, al) => { buf.set([x, y, r, k, rot, s, age, asp, c[0], c[1], c[2], al], i * 12) };
-function drawParts(list, k) { let n = 0; for (const p of list) { const t = p.age / p.life, a = p.k === 2 ? p.a * Math.min(1, p.age / 9) * (1 - ease(clamp((t - .55) / .45, 0, 1))) : p.a * (p.k === 1 ? 1 - t : 1 - ease(clamp((t - .7) / .3, 0, 1))); particle(0, n++, p.x, p.y, p.r, p.k, p.rot, p.s, p.k === 2 ? t : 0, p.asp || 1, p.c, a); if (n >= 600) break } if (!n) return; gl.bindVertexArray(pvao); use(G.part); T('n', noise, 0); U('size', W, H); const l = SC[now].lit || LIT, d = SC[now].dim || DIM; U('lit', ...l); U('dim', ...d); gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf, 0, n * 12); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); gl.bindVertexArray(vao) }
+function drawParts(list, k) { let n = 0; for (const p of list) { const t = p.age / p.life, a = p.k === 2 ? p.a * Math.min(1, p.age / 9) * (1 - ease(clamp((t - .55) / .45, 0, 1))) : p.a * (p.k === 1 ? 1 - t : 1 - ease(clamp((t - .7) / .3, 0, 1))); particle(0, n++, p.x, p.y, p.r, p.k, p.rot, p.s, p.k === 2 ? t : 0, p.asp || 1, p.c, a); if (n >= 900) break } if (!n) return; gl.bindVertexArray(pvao); use(G.part); T('n', noise, 0); U('size', W, H); const l = SC[now].lit || LIT, d = SC[now].dim || DIM; U('lit', ...l); U('dim', ...d); gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf, 0, n * 12); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); gl.bindVertexArray(vao) }
 const LIT = [1, .995, .975], DIM = [.60, .725, .90];
 
 /* ---------- game ---------- */
-let now = 0, won = false, ready = false, touched = false, wait = 2500, swiped = 0, nextAt = 0, rub = 0, round = 0, act = null, d = 0, frame = 0, spd = 0, hop = 0, puffT = 0, smokeT = 0, load_ = 0, push = [0, 0, 1, 0];
+let now = 0, won = false, ready = false, touched = false, wait = 1500, swiped = 0, nextAt = 0, rub = 0, round = 0, act = null, d = 0, frame = 0, spd = 0, hop = 0, puffT = 0, smokeT = 0, load_ = 0, push = [0, 0, 1, 0];
 const pathAt = u => { const p = SC[now].path, i = clamp((u - p[0][0]) / (p[1][0] - p[0][0]), 0, p.length - 1.001), a = i | 0, f = i - a; return [mix(p[a][1], p[a + 1][1], f), mix(p[a][2], p[a + 1][2], f), mix(p[a][3], p[a + 1][3], f)] };
 function show() { // toy does its thing
   const s = SC[now]; if (act || !store[s.id] || !store[s.id]._toy) return; play(s.sound, .9); act = { t: 0, k: s.kind, r: null };
   if (s.kind === 'drive' && !calm) { // far enough right to be out of sight, then in again from the left
     const need = dir => { for (let u = 0; u <= 14; u += .25) { const [px, , sc] = pathAt(u * dir), t = s.toy, x = (v => s.pivot[0] + px + (v - s.pivot[0]) * sc); if (dir > 0 ? OX + x(t[0]) * S > W + 20 : OX + x(t[2]) * S < -20) return u } return 14 }; act.out = need(1); act.inn = need(-1); if (s.roll) act.r = play(s.roll, .0) } }
 function win() {
-  won = true; drops = []; const at = ++round; play('chime', .8); setTimeout(() => at === round && show(), 420); const w = store[SC[now].id].word; $('word').replaceChildren(w); w.alt = SC[now].title; w.draggable = false; B.classList.add('won'); hit.setAttribute('aria-label', SC[now].title);
+  won = true; snowNow = false; const at = ++round; play('chime', .8); setTimeout(() => at === round && show(), 420); const w = store[SC[now].id].word; $('word').replaceChildren(w); w.alt = SC[now].title; w.draggable = false; B.classList.add('won'); hit.setAttribute('aria-label', SC[now].title);
   setTimeout(() => { if (at === round) { ready = true; B.classList.add('ready') } }, 1300); nextAt = performance.now() + (SC[now].kind === 'drive' && !calm ? 8200 : 6200);
   if (!calm) { const c = [[.87, .2, .17], [.97, .74, .2], [.2, .47, .75], [.24, .56, .36], [.98, .93, .82]]; for (let k = 0; k < 44; k++) { const a = rnd(-2.7, -.45), v = rnd(5, 13); add({ k: 3, x: W / 2 + rnd(-.3, .3) * W, y: H * .42, vx: Math.cos(a) * v * .8, vy: Math.sin(a) * v, r: rnd(7, 12), g: .2, life: rnd(90, 140), a: 1, c: c[k % 5], vr: rnd(-.25, .25), asp: rnd(.4, 1), drag: .982, flip: rnd(.1, .25) }) } }
 }
 let front = -1, after = null;
-function reset() { won = ready = false; act && act.r && fadeRoll(act); act = null; d = spd = hop = 0; frame = 0; wait = 2500; drops = []; seen.clear(); hit.setAttribute('aria-label', 'Snow. Wipe it away to find the picture.') }
+function reset() { won = ready = false; act && act.r && fadeRoll(act); act = null; d = spd = hop = 0; frame = 0; wait = 1500; pour = 0; snowNow = false; seen.clear(); hit.setAttribute('aria-label', 'Snow. Wipe it away to find the picture.') }
 function start(i) { // straight to a picture, already snowed over
   now = (i + SC.length) % SC.length; const at = ++round; front = -1; B.classList.remove('won', 'ready'); reset(); P.length = 0; layout(); const s = SC[now], ok = store[s.id] && store[s.id]._toy; cover();
   return load(now).then(() => { if (at !== round) return; if (!ok) { layout(); if (left === total) cover() } ahead(at) })
@@ -208,10 +206,11 @@ function move(dt) { // toy motion
   if (s.jet && act && d !== 99 && !calm) { const [px, py, sc] = pathAt(d), z = S * 2.4, x = OX + (s.pivot[0] + px + (s.puff[0] - s.pivot[0]) * sc) * S, y = OY + (s.pivot[1] + py + (s.puff[1] - s.pivot[1]) * sc) * S; const gust = .9 + .14 * Math.sin(act.t * 9) + .08 * Math.sin(act.t * 23); for (let j = 0; j < 6; j++) { const c = j < 2, w = c ? 1.3 : .8; add({ k: c ? 0 : 1, x: x + rnd(-7, 7) * z, y: y + rnd(-3, 4) * z, vx: (3.6 * gust + rnd(-1.3, 1.3) * w) * z, vy: (-7.6 * gust + rnd(-1.5, 1.5) * w) * z, r: (c ? rnd(1.6, 5) : rnd(7, 17)) * z, grow: c ? 0 : .34 * z, g: .22 * z, life: c ? 78 : rnd(34, 62), a: c ? 1 : .27, c: [.95, .96, 1] }) } }
   if (s.crater && !calm) { smokeT -= dt; if (smokeT < 0) { smokeT = 620; const x = OX + s.crater[0] * S, y = OY + s.crater[1] * S; add({ k: 2, x: x + rnd(-5, 5), y, vx: rnd(.12, .3), vy: -.5 * S * 2.4, r: 26 * S * 2.4, grow: .36 * S * 2.4, g: 0, life: 230, a: .62, drag: .996, c: [.80, .70, .70], vr: rnd(-.003, .003) }) } }
 }
+const BUSY = .035, IDLE = .42; let pour = 0, thick = .3, snowNow = false; // how fast bare picture whitens over
 function snowing(tm, dt) {
-  if (!touched || won) return; wait -= dt * (tm - swiped > 1500 ? 2.2 : 1);
-  if (wait < 0) { wait = 800; const open = cells.filter(c => !c.on), c = open.length && Math.random() < .6 ? open[Math.random() * open.length | 0] : null; drops.push({ x: c ? c.x : Math.random() * W, t: c ? c.y : Math.random() * H, y: -50, r: R * rnd(.95, 1.45), s: Math.random(), rot: rnd(0, 6), v: 0 }) }
-  drops = drops.filter(o => { o.v = Math.min(6.4, o.v + .16 * dt / 16.7); o.y += (2.2 + o.v) * dt / 16.7; o.rot += .008 * dt / 16.7; if (o.y >= o.t) { o.y = o.t; land(o); return false } return true })
+  snowNow = touched && !won && (wait -= dt) < 0; const k = dt / 1000, still = tm - swiped > 1000;
+  pour = mix(pour, snowNow ? still ? IDLE : BUSY : 0, Math.min(1, k * 3)); thick = mix(thick, snowNow ? still ? 1 : .6 : .3, Math.min(1, k * 2));
+  if (snowNow) for (const c of cells) if (!c.on && (c.h = (c.h || 0) + pour * k * .72) >= 1) { c.on = 1; c.h = 0; left++; seen.delete((c.x / 26 | 0) + '_' + (c.y / 26 | 0)) }
 }
 function step(k) { for (let i = P.length; i--;) { const p = P[i]; p.age += k; if (p.age >= p.life || p.y > H + 60) { P[i] = P[P.length - 1]; P.pop(); continue } p.vy += p.g * k; if (p.drag) { p.vx *= Math.pow(p.drag, k); p.vy *= Math.pow(p.drag, k) } p.x += p.vx * k; p.y += p.vy * k; p.rot += p.vr * k; if (p.grow) p.r += p.grow * k * (1 - p.age / p.life * .6); if (p.flip) p.asp = Math.abs(Math.cos(p.age * p.flip)) * .9 + .1 } }
 
@@ -234,9 +233,9 @@ function draw(tm) {
   } else { gl.clearColor(.62, .76, .9, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND) }
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawParts(P.filter(p => p.k === 2));
   use(after ? G.fall : G.snow); if (after) { T('t2', hB.t, 2); U('front', front) } T('t', hA.t, 0); T('n', noise, 1); U('size', W, H); U('time', tm / 1000 % 1000); U('lit', ...(s.lit || LIT)); U('dim', ...(s.dim || DIM)); quad([0, 0, 1, 1], [0, 1, 1, 0]);
-  const L = P.filter(p => p.k !== 2); for (const o of drops) { L.push({ k: 1, x: o.x + 7, y: o.y + 13, r: o.r * 1.25, rot: 0, s: 0, age: 0, life: 9, a: .16, c: [.05, .1, .22] }); L.push({ k: 0, x: o.x, y: o.y, r: o.r * 1.2, rot: o.rot, s: o.s, age: 0, life: 9, a: 1, c: [1, 1, 1] }) }
+  const L = P.filter(p => p.k !== 2);
   if (load_ > .05 && pts.size) { const [x, y, ax, ay] = push, n = Math.hypot(ax, ay) || 1, ux = ax / n, uy = ay / n; for (let j = 0; j < 7; j++) { const o = (j - 3) / 3, z = 1 - o * o * .55; L.push({ k: 0, x: x + (ux * z - uy * o * 1.02) * R * 1.02, y: y + (uy * z + ux * o * 1.02) * R * 1.02, r: R * (.30 + .42 * load_) * (.72 + .5 * z * ((j * 7) % 3 ? 1 : .8)), rot: j * 1.9 + (x + y) * .006 * (j % 2 ? 1 : -1), s: j * .137, age: 0, life: 9, a: 1, c: [1, 1, 1] }) } }
-  for (const f of flakes) L.push({ k: 1, x: f.x, y: f.y, r: f.r, rot: 0, s: 0, age: 0, life: 9, a: f.a, c: [1, 1, 1] }); drawParts(L)
+  for (let i = flakes.length * thick | 0; i--;) { const f = flakes[i]; L.push({ k: 1, x: f.x, y: f.y, r: f.r, rot: 0, s: 0, age: 0, life: 9, a: f.a, c: [1, 1, 1] }) } drawParts(L)
 }
 
 /* ---------- touch ---------- */
@@ -266,7 +265,7 @@ function tick(tm) {
 window.__game = { get state() { return { now, won, ready, left: left / total, act: !!act, d, id: SC[now].id } }, win: () => { touched = true; left = 0; win() }, start, clear() { for (let y = -R; y < H + R; y += R * 1.2) wipe(0, y, W, y, 1) } };
 async function boot(s) {
   if (!gl) { $('word').textContent = 'This browser is too old for the snow. Try a newer one.'; B.classList.add('won'); return }
-  setup(); now = clamp((s && s.i) | 0, 0, SC.length - 1); fit(); bell(); flakes = Array.from({ length: calm ? 0 : 34 }, (_, i) => { const n = i % 9 === 0; return { x: Math.random() * W, y: Math.random() * H, r: n ? rnd(9, 15) : rnd(2.4, 5), v: n ? rnd(2, 2.8) : rnd(.6, 1.5), a: n ? .55 : .95, p: Math.random() * 7 } });
+  setup(); now = clamp((s && s.i) | 0, 0, SC.length - 1); fit(); bell(); flakes = Array.from({ length: calm ? 0 : 300 }, (_, i) => { const n = Math.random(); return { x: Math.random() * W, y: Math.random() * H, r: 1.6 + n * 2, v: 1.6 + n * 2.6, a: .65 + n * .35, p: Math.random() * 7 } });
   const p = start(now); requestAnimationFrame(tick); await p; if (!touched) setTimeout(demo, 250)
 }
 cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => location.reload()); // phone reclaimed the graphics while asleep
