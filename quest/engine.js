@@ -80,7 +80,7 @@ export function material(name, lm, o = {}, { vl } = {}) {
   };
   M.customProgramCacheKey = () => name + (lm ? 'L' : vl ? 'V' : 'D'); return M
 }
-export const lightmap = n => { const t = tex(`lm_${n}.webp`, 0, false); t.generateMipmaps = false; t.minFilter = T.LinearFilter; return t };
+export const lightmap = n => { const t = tex(`lm_${n}.webp`, 0, false); t.repeat.y = -1; t.offset.y = 1; t.generateMipmaps = false; t.minFilter = T.LinearFilter; return t };
 export async function bin(url, lms) { // the packed meshes written by build/lib.py
   const b = await grab(url).then(q => q.arrayBuffer()), h = new Uint32Array(b, 0, 1)[0], L = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, h))), G = {}, C = {};
   for (const e of L) {

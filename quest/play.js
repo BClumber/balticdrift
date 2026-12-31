@@ -77,7 +77,7 @@ const SH = [], FINN = 'Finn', SHIM = 'Shim';
 const CH = [
   { // 1: the rack
     make() {
-      zones('room', 'rack', 'bench'); flood(-20); G.expo = 1.75; W.cols = J.shop.col.rack.concat(J.shop.col.bench).map(solid); W.kill = 5; W.floor = 0; S = new Stage(); S.zone = 'shop'; S.env = [-112, 30, 10];
+      zones('room', 'rack', 'bench'); flood(-20); G.expo = 1.6; W.cols = J.shop.col.rack.concat(J.shop.col.bench).map(solid); W.kill = 5; W.floor = 0; S = new Stage(); S.zone = 'shop'; S.env = [-112, 30, 10];
       const pl = S.box([-124.1, 15.5, 32], [1.5, 1.5, 1.5]), cr = S.add(inst('crate')); cr.position.set(-124.1, 15.5, 32); S.box([-124.1, 18, 32], [1.4, 1, 1.4]); const c2 = S.add(inst('crate')); c2.position.set(-124.1, 18, 32); c2.scale.setScalar(.66); c2.rotation.y = .3;
       S.ropes.push(new Rope(V3(-126.1, 45.2, 15.2), 17.4, cord)); S.ropes[0].to = V3(-126.5, 0, 7.6); for (const [x, y, z, k] of [[-130.6, 15.5, 1.7, 1], [-127.5, 15.5, 1.7, 1], [-127.5, 18, 1.7, .66]]) { const b = S.add(inst('crate')); b.position.set(x, y, z); b.scale.setScalar(k); if (k < 1) b.rotation.y = .1; S.box([x, y, z], k < 1 ? [1.2, 1, 1.2] : [1.5, 1.5, 1.5]) } for (const [x, y, z] of J.shop.pts.crumble) crumble(x, y - .21, z);
       const z0 = V3(...J.shop.pts.zip0), z1 = V3(-62.5, 27.6, -74.2); S.add(wire(z0, z1)); const hk = S.add(inst('hook')); hk.position.copy(z0).setY(z0.y - .4); hk.rotation.y = 1.4; S.up.push(() => { if (F.st === 'zip') { hk.position.copy(F.pos).y += 2.36; hk.rotation.y = F.yaw } });
