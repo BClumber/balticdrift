@@ -7,6 +7,7 @@ import { shimBody } from './shim.js';
 import { part2, NAMES2, GOAL2, FATE2, HURT2 } from './part2.js';
 import { part3, NAMES3, GOAL3, HURT3, FATE3 } from './part3.js';
 import { mid, NAMESM, GOALM, HURTM } from './mid.js';
+import { bugs } from './bugs.js';
 import { NAMES5, GOAL5, HURT5, FATE5, part5 } from './part5.js';
 import { part4, NAMES4, GOAL4, HURT4, FATE4 } from './part4.js';
 import { road, signs, buoys, Floor } from './track.js';
@@ -281,7 +282,7 @@ function step(dt) {
 function render() { camPut(); motes.material.uniforms.o.value.copy(cam.position); motes.material.uniforms.k.value = ride ? .25 : .8; motes.material.uniforms.s.value = R.domElement.height; for (const s of SH) s.lookK && s.lookK(); draw() }
 let last = 0, slow = 16, warm = 0, fdt = .016, wait = 0, lost = false; const tune = { was: 0, n: 0, off: false };
 function tick(tm) {
-  requestAnimationFrame(tick); const raw = tm - last; last = tm; const dt = fdt = clamp(raw / 1000, .001, .05); if (window.__hold || lost) return; poll(); if (I.pause) { if (mode === 'play') menu(true); else if (mode === 'pause') menu(false) }
+  requestAnimationFrame(tick); const raw = tm - last; last = tm; const dt = fdt = clamp(raw / 1000, .001, .05); if (window.__hold || lost) return; poll(); if (mode === 'play') note.tick(dt); if (note.open()) { flush(); return } if (I.pause) { if (mode === 'play') menu(true); else if (mode === 'pause') menu(false) }
   if (mode === 'title' && Z.room) titleCam(dt); else { const n = dt > .024 ? 2 : 1; for (let i = 0; i < n; i++) { step(dt / n * slowmo); I.jump = I.actTap = I.fire = 0; I.lx = I.ly = 0 } }
   const rest = mode === 'pause' || mode === 'end'; if (F && !(rest && wait-- > 0)) { render(); wait = 12 } flush(); if (!rest) pace(raw)
 }
@@ -308,6 +309,7 @@ let sW = 0, sH = 0, sT; const fit = () => { if (innerWidth === sW && innerHeight
 $('c').addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; if (mode === 'play') menu(true); setTimeout(() => { if (lost) window.finnStop('The phone put the graphics to sleep. Your last checkpoint is saved.', 'Wake it up', () => location.reload()) }, 1500) });
 $('c').addEventListener('webglcontextrestored', () => { size(); again(mine(S ? ch : 0)).then(() => { S ? reflect() : capture(V3(-30, 32, -66), [F.h.g, water, ...SH, motes]); lost = false; wait = 0; window.finnStop(null) }) });
 window.__g = { R, U, floorAt, get s() { return { ch, cp, mode, st: F && F.st, p: F && F.pos.toArray().map(v => +v.toFixed(2)), ride: ride && { s: +ride.s.toFixed(1), d: +ride.d.toFixed(2), v: +ride.v.toFixed(1), gap: +(ride.gap ?? 0).toFixed(1), hp: ride.hp, done: ride.done, u: +ride.u.toFixed(2) }, cine: !!cine, cogs: Object.keys(cogs).length } }, go, build, bot, step, render, flush, poll, get F() { return F }, get S() { return S }, get ride() { return ride }, cam0, W, I, G, V3, sim(n, dt = 1 / 60) { for (let i = 0; i < n; i++) { poll(); step(dt); flush() } }, film: () => cine };
+const note = bugs({ names: NAMES, canvas: R.domElement, render: () => F && render(), state: () => ({ ...window.__g.s, yaw: +cam0.yaw.toFixed(2), pitch: +cam0.pitch.toFixed(2), hp: ride ? ride.hp : F && F.hp }), fps: () => Math.round(1000 / slow), pause(on, m) { if (on) { const m = mode; if (['play', 'dying'].includes(m)) { mode = 'pause'; duck(true); quietLoops(); return m } return 0 } mode = m; duck(false) } });
 window.__g.info = info; const start = () => { // inside the Baltic Drift app there is a way back to its home screen
   const top = parent !== window && window.name === 'balticshred'; if (top || /\/quest\/(index\.html)?$/.test(location.pathname)) document.querySelectorAll('.worlds').forEach(b => { b.hidden = false; b.onclick = () => { save(); top ? parent.postMessage('baltic-home', '*') : location.href = '../index.html' } })
 }
