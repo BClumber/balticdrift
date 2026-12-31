@@ -7,7 +7,7 @@ import { bandit, Pal, dotBody } from './people.js';
 import { play, loop, line, hint, toast, music } from './ui.js';
 export const NAMES3 = ['The New Wing', 'Full Sheet', 'Light Speed', 'Edge to Edge', 'Spindle'];
 export const GOAL3 = ['Spindle pulled the Keystone right off the clock. Climb the panel racks and swing across on the air hoses.', 'You\u2019re standing on a job. Dodge the cutter and switch off its three axes.', 'Aim the mirrors so the beam hits the green eye. Jump low beams, roll under high ones.', 'Run the edgebander against the belt. Don\u2019t slide back.', 'Spindle\u2019s arm grabs whatever stands still. Make it miss, then pull its hoses.'];
-export const HURT3 = { 23: ['Pinched', 'Roll through them, stomp their hats, or use the sling.'], 24: ['Cut to size', 'The red line shows where it cuts next.'], 25: ['Laser cut', 'Jump the low beams. Roll under the high ones.'], 26: ['Trimmed', 'Wait for the gap, then run.'], 31: ['Vacuum packed', 'Keep moving. Watch the shadow.'] };
+export const HURT3 = { 23: ['Pinched', 'Roll through them, stomp their hats, or use the sling.'], 24: ['Cut to size', 'The red line shows where it cuts next.'], 25: ['Laser cut', 'Jump the low beams. Roll under the high ones.'], 26: ['Trimmed', 'Wait for the gap, then run.'], 33: ['Vacuum packed', 'Keep moving. Watch the shadow.'] };
 export const FATE3 = { belt: ['Off the line', 'The belt runs backward. Keep running.'] };
 export function part3(X, K) {
   const { mesh, cyl, bxg, flat, glow, paint, slab, smack, saw, cord, pool, next } = K, FINN = 'Finn', SHIM = 'Shim', DOT = 'Dot', KERF = 'Kerf', SP = 'SPINDLE', { film, after } = X, C0 = X.cam0, WL = ['wing'];
@@ -103,7 +103,7 @@ export function part3(X, K) {
           { t: 6, e: [-6, 23.6, -6.4], e2: [-70, 44, 44], a: [-11.2, 22.2, -11.8], a2: [10, 16, -4], fov: 52, fov2: 66, u: (t, dt) => { F.h.update(dt); h.update(dt); kb.update(dt); G.warm = lerp(.15, .8, t / 6) }, say: [[KERF, 'I will measure it. Twice.', 1.6], [SHIM, 'Best shop in the world.', 1.6], [FINN, 'It\u2019s a start.', 1.2]] }], () => { X.best(32); X.end() }) };
         for (const [x, z] of [[62, -18], [94, -18], [62, -50], [84, -52], [96, -32], [60, -34]]) S.cog(x, 1.2, z); for (let i = 0; i < 3; i++) S.save([[62, 0, -18], [94, 0, -18], [62, 0, -48]][i], [PI * .7, -PI * .7, PI * .3][i]); S.view = f => ({ p: .34, d: 9.6, f: 68 }); S.way = [[p => 1, () => M.p.clone().setY(2).toArray(), 'Dodge the slam, then pull the glowing hose', 'Make it miss, then pull the hose!']]
       },
-      start(c, fresh) { const S = X.S; S.M.w = c; S.tl = c; S.M.t = -1; X.arm(); X.spawn(c, 0); if (!c) X.card2(31, 0); if (fresh) { line(SP, 'Hello, part. Please stop moving. I will put you somewhere safe.', 2.8); hint('Keep moving! Watch the shadow', 'Keep moving! Watch the shadow', 6) } }, music: 'action'
+      start(c, fresh) { const S = X.S; S.M.w = c; S.tl = c; S.M.t = -1; X.arm(); X.spawn(c, 0); if (!c) X.card2(33, 0); if (fresh) { line(SP, 'Hello, part. Please stop moving. I will put you somewhere safe.', 2.8); hint('Keep moving! Watch the shadow', 'Keep moving! Watch the shadow', 6) } }, music: 'action'
     }];
   list.kerfBody = kerfBody; return list
 }

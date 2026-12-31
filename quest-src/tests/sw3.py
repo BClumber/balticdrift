@@ -1,0 +1,8 @@
+exec(open('/tmp/sw2.py').read().split('b.ev("__g.build(31')[0])
+b.ev("__g.build(32,0,false)");b.g.wait_for_timeout(1000);b.ev("__g.sim(200)")
+print(b.ev("[__g.F.pos.toArray(),__g.F.h.g.rotation.toArray(),__g.F.h.g.visible,__g.F.h.g.position.toArray()]"))
+z=b.ev("__g.F.pos.z")
+sh([31.4,34.6,z+1.4],[29.2,32.7,z-.9],40);sh([29.2,36,z-.8],[29.2,32.7,z-.9],40);sh([26.6,33.4,z-.9],[29.2,32.8,z-.9],36)
+for i in range(18): b.ev("__g.bot.jump=1;__g.sim(6)")
+print(b.st());sh([33,37,z+6],[29.2,33,z-3],50)
+b.ev("__g.render()");print(b.E[:3]);b.close()

@@ -15,7 +15,7 @@ const rm = matchMedia('(prefers-reduced-motion:reduce)'); export const still = {
 
 /* ---------- textures and materials ---------- */
 // Files: counted in bytes for the progress bar, retried when the line drops, kept packed so a picture can leave memory and come back.
-export const load = { got: 0, of: 40495338, on: () => {} }; const got = {}; let heard = 0; const nap = ms => new Promise(r => setTimeout(r, ms));
+export const load = { got: 0, of: 42813151, on: () => {} }; const got = {}; let heard = 0; const nap = ms => new Promise(r => setTimeout(r, ms));
 async function pull(url, type) {
   const c = new AbortController(), w = setInterval(() => { if (performance.now() - heard > 20000) c.abort() }, 1000); let n = 0; try {
     const r = await fetch(url, { signal: c.signal }); heard = performance.now(); if (!r.ok) throw Error(url + ' ' + r.status); if (!r.body || !r.body.getReader) return new Blob([await r.arrayBuffer()], { type });
