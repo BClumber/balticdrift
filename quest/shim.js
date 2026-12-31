@@ -1,0 +1,10 @@
+// Shim: a cedar wedge with a radio, Finn's partner.
+import { T, V3, material, PI } from './engine.js';
+let M; export function shimBody() {
+  const g = new T.Group(); M = M || { wood: material('pine'), dark: new T.MeshStandardMaterial({ color: 0x1b120c, roughness: .35 }), white: new T.MeshStandardMaterial({ color: 0xf7f0e0, roughness: .4 }), red: new T.MeshStandardMaterial({ color: 0xb5281c, roughness: .8 }), brass: new T.MeshStandardMaterial({ color: 0xd9a441, roughness: .3, metalness: .8 }), glow: new T.MeshBasicMaterial({ color: new T.Color(7, 1.4, .8) }) }; M.wood.vertexColors = false; M.wood.color.set(0xd99a68);
+  const box = new T.BoxGeometry(.62, 1.35, .42, 1, 6, 1), p = box.attributes.position, uv = box.attributes.uv; for (let i = 0; i < p.count; i++) { const k = (p.getY(i) + .675) / 1.35; p.setZ(i, p.getZ(i) * (.18 + .82 * k)); p.setX(i, p.getX(i) * (.94 + .06 * k)); uv.setXY(i, p.getY(i) * .33, p.getX(i) * .33) } box.computeVertexNormals();
+  const add = (geo, m, x, y, z, s = 1) => { const q = new T.Mesh(geo, m); q.position.set(x, y, z); q.scale.setScalar(s); q.castShadow = true; q.receiveShadow = true; g.add(q); return q }; const S = new T.SphereGeometry(1, 16, 12); add(box, M.wood, 0, .675, 0);
+  for (const e of [-1, 1]) { add(S, M.white, e * .135, 1.06, .185, .085); add(S, M.dark, e * .125, 1.05, .25, .042); const b = add(new T.BoxGeometry(.15, .03, .04), M.dark, e * .14, 1.2, .215); b.rotation.z = e * -.22 }
+  const m = add(new T.TorusGeometry(.09, .016, 6, 12, PI), M.dark, 0, .9, .165); m.rotation.z = PI; const sc = add(new T.TorusGeometry(.3, .07, 8, 20), M.red, 0, .72, 0); sc.rotation.x = PI / 2; sc.scale.set(1.12, .62, 1);
+  const an = add(new T.CylinderGeometry(.014, .014, .5, 6), M.brass, .2, 1.58, 0); an.rotation.z = -.12; add(S, M.glow, .23, 1.84, 0, .045); g.arms = [-1, 1].map(e => { const a = new T.Group(); a.position.set(e * .32, .84, 0); const l = new T.Mesh(new T.CylinderGeometry(.035, .03, .42, 8), M.wood); l.position.y = -.2; l.castShadow = true; const h = new T.Mesh(S, M.wood); h.scale.setScalar(.06); h.position.y = -.42; a.add(l, h); a.rotation.z = e * .3; g.add(a); return a }); return g
+}
