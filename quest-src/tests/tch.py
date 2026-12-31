@@ -1,0 +1,5 @@
+exec(open('car.py').read())
+from playwright.sync_api import sync_playwright as PW
+p=PW().start();br=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);c=br.new_context(viewport={'width':390,'height':700},has_touch=True,is_mobile=True,device_scale_factor=1);g=c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)));g.on('console',lambda m:E.append(m.text[:300]) if m.type=='error' else 0)
+g.add_init_script("window.__hold=1;window.CB=[];const o=createImageBitmap;window.createImageBitmap=(...a)=>o(...a).then(b=>{CB.push([b.width,a[1]&&a[1].resizeWidth||0]);return b})");g.goto('http://localhost:8098/index.html?q=1');g.wait_for_function("window.__g && document.getElementById('load').hidden",timeout=90000)
+g.evaluate("document.getElementById('title').classList.remove('on');document.body.classList.remove('menu');document.getElementById('black').style.opacity=0;__g.build(1,0)");g.wait_for_timeout(2500);g.evaluate("__g.sim(40);__g.render()");g.screenshot(path='/tmp/tch.png');print(g.evaluate("JSON.stringify(CB.filter(x=>x[1]))"),E[:3]);br.close();p.stop()

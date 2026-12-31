@@ -1,0 +1,4 @@
+game
+build/*.pkl
+build/*.npy
+__pycache__/

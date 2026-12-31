@@ -1,0 +1,29 @@
+# Finn Dowel: how the game is made
+The finished game is in `../quest/`. This folder rebuilds its parts. The game itself does not use anything here.
+
+Start with `bash setup.sh`. Needs Python with `numpy scipy pillow bpy` (Blender as a module, 5.3), `ffmpeg`, and `playwright` for the tests. Run build scripts from inside `build/`.
+
+| Part | Script | Writes |
+|---|---|---|
+| Shop, attic, clock models | `shop.py`, `attic.py`, `clock.py` (tools in `lib.py`, `props.py`) | `shop.bin`, `attic.bin`, `clock.bin`, and the saved models `*.pkl` |
+| Moving things | `dyn.py` | `dyn.bin` |
+| Extra solid bodies | `mkcols.py`, `mkclock.py` (use `extras.py`) | `shop.json`, `clock.json` here; copy them to the game |
+| Road pressed into the floor | `track.py` (route is `CAR`) | `shop.bin` |
+| Where the car can drive | `floor.py` | `floor.bin` |
+| Baked light | `bakeall.py room 28`, also `rack 28`, `bench 32`, `attic 32`, `clock 32`; then `clean.py` | `lm_*.webp`, and `*.npy` (not kept, about 5 to 20 minutes each) |
+| Light for moving things | `probe.py` (needs all the `*.npy`) | `probes.json` |
+| Textures | `tex_wood.py`, `tex_hard.py`, `tex_shade.py`, `tex_decor.py`; `tex.py` is the first version, and running it overwrites the new ones | `tex/` |
+| Labels and floor marks placed | `decor_place.py` | `decor.bin` |
+| Music and sounds | `snd.py` | `snd/` |
+
+Order matters: models, then `track.py`, then `floor.py`, then `decor_place.py`. New shapes need the light baked again.
+
+After changing the game, run `bash refresh-offline-list.sh`, or it will not open offline.
+
+## Good to know
+- 1.8 units is Finn's height; 1 inch is 0.6 units. y is up, the bench top is at 22.
+- Lightmaps are saved with the first row at the top; `lightmap()` in `engine.js` flips them. Without that flip everything gets the wrong light.
+- `play.js` has the chapters and story, `rides.js` the car, jet ski, surf and snow, `world.js` walking and climbing, `shim.js` Shim.
+
+## Tests
+Serve the game first: `cd quest && python3 -m http.server 8098`. Then from `tests/`: `m1.py`, `m2.py`, `m7.py` play the on-foot chapters, `g4.py` drives the car and checks it never enters anything, `st.py` rams crates on the water, wave and snow, `ex.py a` takes pictures. `drift.py` checks the whole app offline (serve the repo root on 8097). `clumsy/h.py 0 0 6` is a clumsy player on port 8101.

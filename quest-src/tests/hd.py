@@ -1,0 +1,5 @@
+exec(open('car.py').read())
+b=Bot(w=320,h=640,scale=.5)
+b.ev("""window.hp=(ch,skill,boost)=>{__g.build(ch,0);const r=__g.ride,q=[];let t=0,lo=99,rub=0;while(t<7200&&__g.ride===r&&!r.done){const L=skill?18:1;const p=r.C.at(r.s+L),d=r.C.dir(r.s),e=(p.x-r.pos.x)*-d.z+(p.z-r.pos.z)*d.x,f=(p.x-r.pos.x)*d.x+(p.z-r.pos.z)*d.z;let w=(Math.atan2(e,f)-(r.hd||0))*2.2+(Math.random()-.5)*.5;q.push(skill?Math.max(-1,Math.min(1,w)):0);__g.bot.mx=q.length>16?q.shift():0;__g.bot.actHeld=boost&&r.gap<15&&r.boost>.1?1:0;__g.sim(1);t++;lo=Math.min(lo,r.gap);rub+=r.rubT>0?1:0}__g.bot.mx=0;return JSON.stringify([ch,'skill',skill,'t',(t/60).toFixed(1),'s',r.s|0,'done',r.done,r.why,'hp',r.hp,'low gap',+lo.toFixed(1),'rub',+(rub/t).toFixed(2)])};0""")
+for a in((2,1,1),(2,1,1),(2,1,0),(2,0,0),(3,1,0),(3,1,1)): print(b.ev("hp(%d,%d,%d)"%a),b.E[:2],flush=True); b.g.wait_for_timeout(1200)
+b.close()
