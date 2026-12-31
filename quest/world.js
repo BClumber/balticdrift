@@ -47,7 +47,7 @@ export class Finn {
   say(n, ...x) { this.on[n] && this.on[n](...x) }
   put(p, yaw = 0) { this.doom = 0; this.pos.copy(p); this.v.set(0, 0, 0); this.yaw = yaw; this.st = 'air'; this.L = null; this.top = p.y; this.gq = null; this.tgt = this.lip = null; this.late = this.co = 0; this.fling = 0; this.cd = 0; this.h.snap(pose.idle(0)); this.sync() }
   hangOn(L, u) { this.st = 'hang'; this.up1 = 0; this.up = null; this.L = L; this.u = u; this.t = 0; this.mv = 0; this.v.set(0, 0, 0); this.gq = null; this.sp = 0; this.late = 0; this.tgt = null; this.hangPos(); this.say('grab') }
-  hangPos() { const L = refresh(this.L), h = pt(L, this.u); this.hand = h; this.pos.copy(h).addScaledVector(L.n, .43); this.pos.y = h.y - 1.90; this.yaw = Math.atan2(-L.n.x, -L.n.z) }
+  hangPos(dt) { const L = refresh(this.L), h = pt(L, this.u); this.hand = h; let k = 0; for (; k < .8; k += .1) { let hit = 0; for (const y of [.75, 1.15, 1.6, 1.85]) if (inside(h.clone().addScaledVector(L.n, .14 + k).setY(h.y - y), .1, L.q)) { hit = 1; break } if (!hit) break } if (k > .75) k = 0; this.out = dt ? damp(this.out || 0, k, 14, dt) : k; this.pos.copy(h).addScaledVector(L.n, .43 + this.out); this.pos.y = h.y - 1.90; this.yaw = Math.atan2(-L.n.x, -L.n.z) }
   sync() { const g = this.h.g; g.position.copy(this.pos); g.rotation.set(0, this.yaw + (this.turnAdd || 0), 0) }
   damage(from, n = 1) { if (this.hurtT > 0 || this.st === 'dead') return; this.hp -= n; this.hurtT = 1.2; this.heal = 4; this.say('hurt'); if (from) { const d = V3().subVectors(this.pos, from).setY(0).normalize(); this.v.copy(d.multiplyScalar(6)).setY(5); if (this.st !== 'hang') { this.st = 'air'; this.pos.y += .1 } } if (this.hp <= 0) this.die() }
   die(why = 'hurt') { if (this.st === 'dead') return; this.st = 'dead'; this.t = 0; this.say('die', why) }
@@ -91,7 +91,7 @@ export class Finn {
     const L = refresh(this.L), sx = I.mx, sy = I.my; // screen stick: camera faces the wall while climbing
     const side = I.wx * L.t.x + I.wz * L.t.z; let want = Math.abs(sx) > .3 ? side : 0; if (Math.abs(want) < .25) want = 0; const m = Math.max(0, L.e - .26); if (!L.q.on) { this.st = 'air'; this.cd = .5; this.top = this.pos.y; return }
     if (want && this.t > .12) { const nu = clamp(this.u + want * 2.5 * dt, -m, m); if (free(L, nu)) { this.mv = damp(this.mv, Math.sign(nu - this.u) || 0, 12, dt); this.u = nu } else this.mv = 0; this.ph += dt * 8.5 * Math.abs(this.mv); if (Math.abs(this.mv) > .3 && (this.ph % PI) < dt * 8.5) this.say('shuffle') } else this.mv = damp(this.mv, 0, 12, dt);
-    this.hangPos(); L.q.step && L.q.step(dt); const rgt = V3(-L.n.z, 0, L.n.x).multiplyScalar(-1); // hero's right when facing the wall
+    this.hangPos(dt); L.q.step && L.q.step(dt); const rgt = V3(-L.n.z, 0, L.n.x).multiplyScalar(-1); // hero's right when facing the wall
     const scr = cam.getWorldDirection(V3()).cross(UP).dot(rgt) >= 0 ? 1 : -1, wv = V3(I.wx, 0, I.wz), out = wv.dot(L.n);
     if (this.t > .16 && (this.jb > 0 || (sy > .72 && this.t > .34))) {
       const auto = this.jb <= 0; const dir = V3().addScaledVector(L.t, Math.abs(sx) < .35 ? 0 : side).setY(auto ? 1 : Math.max(sy, -.6)); if (!auto && mv < .3) dir.set(0, 1, 0); if (dir.lengthSq() < .05) dir.set(0, 1, 0); dir.normalize();
@@ -103,7 +103,7 @@ export class Finn {
     }
     if (this.t > .2 && Math.abs(this.u) > m - .02 && want && Math.sign(want) === Math.sign(this.u || want) && this.edgeT++ > 12) { const r = reach(this.hand, V3().addScaledVector(L.t, Math.sign(want)), L, 1.5); if (r && Math.abs(r.h.y - this.hand.y) < .6) return this.hop(r, .28) } else if (!want) this.edgeT = 0;
     if (I.actTap && !I.used && this.safe(L.n.x, L.n.z)) { this.st = 'air'; this.cd = .32; this.top = this.pos.y; this.v.set(L.n.x, -1, L.n.z); return }
-    this.h.set(pose.hang(this.t, this.mv * -Math.sign(L.t.x * rgt.x + L.t.z * rgt.z || 1) * -1, this.ph), 16)
+    { const p = pose.hang(this.t, this.mv * -Math.sign(L.t.x * rgt.x + L.t.z * rgt.z || 1) * -1, this.ph); p.lz += this.out; p.rz += this.out; this.h.set(p, 16) }
   }
   safe(vx, vz) { for (const t of [.3, .6, .9]) if (drop(this.pos.x + vx * t, this.pos.y, this.pos.z + vz * t) <= FAR) return 1; this.say('shuffle'); return 0 }
   seek() { const L = this.L, m = Math.max(0, L.e - .26), y = V3(0, 1, 0); let b = null; for (let u = -m; u <= m + .01; u += Math.max(.25, m / 12)) { if (b && Math.abs(u - this.u) > Math.abs(b.u - this.u)) continue; const h = pt(L, u); if (!free(L, u)) continue; if (reach(h, y, L) || standable(L, u)) b = { u } } return b }
