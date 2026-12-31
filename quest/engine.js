@@ -15,7 +15,7 @@ const rm = matchMedia('(prefers-reduced-motion:reduce)'); export const still = {
 
 /* ---------- textures and materials ---------- */
 // Files: counted in bytes for the progress bar, retried when the line drops, kept packed so a picture can leave memory and come back.
-export const load = { got: 0, of: 36489920, on: () => {} }; const got = {}; let heard = 0; const nap = ms => new Promise(r => setTimeout(r, ms));
+export const load = { got: 0, of: 39944454, on: () => {} }; const got = {}; let heard = 0; const nap = ms => new Promise(r => setTimeout(r, ms));
 async function pull(url, type) {
   const c = new AbortController(), w = setInterval(() => { if (performance.now() - heard > 20000) c.abort() }, 1000); let n = 0; try {
     const r = await fetch(url, { signal: c.signal }); heard = performance.now(); if (!r.ok) throw Error(url + ' ' + r.status); if (!r.body || !r.body.getReader) return new Blob([await r.arrayBuffer()], { type });
@@ -36,13 +36,13 @@ export function tex(url, srgb, rep = true) { // the unpacked copy is let go as s
 }
 const tier0 = +(Q.get('q') || (touch ? 1 : 2)); // 2 computer, 1 phone, 0 weak phone
 const TX = {}, tx = n => TX[n] || (TX[n] = { a: tex(`tex/${n}.webp`, 1), n: n === 'print' ? null : tex(`tex/${n}_n.webp`, 0) });
-const MAT = { steel: ['wear', .34, 1], brass: ['wear', .28, .72], cast: ['wear', .46, .9], paint: ['wear', .42, 0], rubber: ['wear', .78, 0], plaster: ['wear', .95, 0], print: ['print', .55, 0], concrete: ['concrete', .62, 0], brick: ['brick', .85, 0], dust: ['dust', .96, 0], plyedge: ['plyedge', .72, 0], endgrain: ['endgrain', .75, 0], pine: ['pine', .55, 0], birch: ['birch', .5, 0], oak: ['oak', .5, 0], walnut: ['walnut', .42, 0], glass: ['wear', .05, 0], emis: ['wear', 1, 0] };
+const MAT = { linen: ['linen', .95, 0], twill: ['twill', .95, 0], leather: ['leather', .52, 0], eye: ['wear', .07, 0], steel: ['wear', .34, 1], brass: ['wear', .28, .72], cast: ['wear', .46, .9], paint: ['wear', .42, 0], rubber: ['wear', .78, 0], plaster: ['wear', .95, 0], print: ['print', .55, 0], concrete: ['concrete', .62, 0], brick: ['brick', .85, 0], dust: ['dust', .96, 0], plyedge: ['plyedge', .72, 0], endgrain: ['endgrain', .75, 0], pine: ['pine', .55, 0], birch: ['birch', .5, 0], oak: ['oak', .5, 0], walnut: ['walnut', .42, 0], glass: ['wear', .05, 0], emis: ['wear', 1, 0] };
 export const U = { time: { value: 0 }, key: { value: V3(-.3, .8, -.5).normalize() }, wetY: { value: -99 }, expo: { value: 1 }, hero: { value: V3(0, -99, 0) }, rim: { value: V3(.5, .5, .5) }, amb: { value: V3(1, 1, 1) } };
 // Wood tone as [saturation, gain, blue]: warm light pushes the raw textures toward orange, walnut most of all.
 const TONE = { walnut: [.67, 1.52, .72], oak: [.90, 1.1, .92], endgrain: [.90, 1.08, .94], pine: [.94, 1, 1], plyedge: [.95, 1, 1], birch: [.96, .92, 1] };
 // Close-up layer: [detail map (g grit, w wood fibre), repeats per tile across u and v, bump, light/dark, roughness, anti-tiling]. Woods stretch it along the grain (u).
 // Anti-tiling: x = same map turned and rescaled in drifting patches, b = brick shifted by whole bricks, or for woods [mean brightness, strength] of a broad figure laid over the board.
-const DET = { pine: ['w', 7.3, 7.1, .55, .36, .22, [.458, .30]], birch: ['w', 7.3, 7.1, .45, .24, .2, [.601, .26]], oak: ['w', 7.3, 6.1, .8, .55, .3, [.285, .32]], walnut: ['w', 7.3, 7.1, .6, .5, .3, [.053, .30]], plyedge: ['w', 3.1, .37, .5, .3, .2], endgrain: ['g', 3.3, 3.3, .8, .5, .2], concrete: ['g', 9.7, 9.7, .7, .34, .25, 'x'], brick: ['g', 8.3, 8.3, .9, .3, .15, 'b'], dust: ['g', 4.7, 4.7, 1., .5, 0, 'x'], plaster: ['g', 17.3, 17.3, .5, .14, .1], print: ['g', 24, 24, 0, .14, .2], steel: ['w', 2.7, 2.7, .22, .10, .3], brass: ['w', 2.3, 2.3, .16, .10, .25], cast: ['g', 4.3, 4.3, .9, .3, .3], paint: ['g', 3.7, 3.7, .22, .10, .2], rubber: ['g', 3.3, 3.3, .5, .22, .15] };
+const DET = { linen: ['g', .9, .9, .15, .06, .1], twill: ['g', .9, .9, .15, .08, .1], leather: ['g', 1.3, 1.3, .25, .12, .25], eye: ['g', 1, 1, 0, 0, 0], pine: ['w', 7.3, 7.1, .55, .36, .22, [.458, .30]], birch: ['w', 7.3, 7.1, .45, .24, .2, [.601, .26]], oak: ['w', 7.3, 6.1, .8, .55, .3, [.285, .32]], walnut: ['w', 7.3, 7.1, .6, .5, .3, [.053, .30]], plyedge: ['w', 3.1, .37, .5, .3, .2], endgrain: ['g', 3.3, 3.3, .8, .5, .2], concrete: ['g', 9.7, 9.7, .7, .34, .25, 'x'], brick: ['g', 8.3, 8.3, .9, .3, .15, 'b'], dust: ['g', 4.7, 4.7, 1., .5, 0, 'x'], plaster: ['g', 17.3, 17.3, .5, .14, .1], print: ['g', 24, 24, 0, .14, .2], steel: ['w', 2.7, 2.7, .22, .10, .3], brass: ['w', 2.3, 2.3, .16, .10, .25], cast: ['g', 4.3, 4.3, .9, .3, .3], paint: ['g', 3.7, 3.7, .22, .10, .2], rubber: ['g', 3.3, 3.3, .5, .22, .15] };
 let dG, dW; const detail = k => k === 'w' ? dW || (dW = soft(tex('tex/detailw.webp', 0))) : dG || (dG = soft(tex('tex/detail.webp', 0))), soft = t => { t.anisotropy = Math.min(tier0 > 1 ? 4 : 1, aniso); return t };
 const CH = T.ShaderChunk;
 // Lightmapped things take all their light from the bake; moving things only take light away with their shadow.
@@ -121,7 +121,7 @@ export function material(name, lm, o = {}, { vl } = {}) {
             float fm=smoothstep(.24+e,.10+e,abs(vWP.y-wl-.05))*(1.-smoothstep(.15,.6,normalize(vWN).y)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.68,.65),fm*.7); roughnessFactor=mix(roughnessFactor,.8,fm); }
           ${age(name, st)} }`);
     if (st && name !== 'dust' && name !== 'rubber' && name !== 'plaster') s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', SHEEN.replace('LIT', 'lm0') + '#include <opaque_fragment>');
-    if (!lm && !vl) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', (MAT[name][2] ? SHEEN.replace('LIT', 'rimC*.85') : '') + 'outgoingLight+=rimC*(diffuseColor.rgb*.75+.035)*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);\n#include <opaque_fragment>');
+    if (!lm && !vl) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', (MAT[name][2] ? SHEEN.replace('LIT', 'rimC*.85') : '') + 'outgoingLight+=rimC*(diffuseColor.rgb*.55+.014)*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.2);\n#include <opaque_fragment>');
     if (vl) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLit;'); if (lm || vl) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', FB).replace('#include <lights_fragment_maps>', 'vec3 worldN=normalize(vWN);vec3 keyV=normalize((viewMatrix*vec4(keyDir,0.)).xyz);' + (vl ? FM.replace('texture2D( lightMap, vLightMapUv ).rgb; lm0 = lm0*lm0*8.0;', 'vLit;') : FM));
   };
   M.customProgramCacheKey = () => name + (lm ? 'L' : vl ? 'V' : 'D'); return M
