@@ -119,9 +119,43 @@ def threads(z,segs,r,col,skin=None,mat='linen',bind=(I3,A_(0,0,0))):
     V=np.array(V);f=np.array(f);N=np.array(N);c=np.cross(V[f[:,1]]-V[f[:,0]],V[f[:,2]]-V[f[:,0]]);bad=(c*N[f].sum(1)).sum(1)<0;f[bad]=f[bad][:,::-1];add(z,mat,V,f,N,col,V[:,:2]/.1,skin(V) if skin else None,bind)
 LE=0x8a5530;TH=0xe6d2a0
 kn=lambda p:np.stack([torsoW(p),np.zeros(len(p))],1)
+def sheet(z,O,Dv,lift,th,mat,col,skin,tile,smooth=(2,2),ripple=0,stitch=None,edges=(1,1,1,1),pool=5):
+    """a panel of cloth laid on whatever is under it; O, Dv: rays [row][col]"""
+    B=bvh();O=np.asarray(O,float);Dv=np.asarray(Dv,float);n,m=O.shape[:2];D=np.full((n,m),np.nan)
+    for i in range(n):
+        for j in range(m):
+            h=B.ray_cast(Vector(O[i,j]),Vector(Dv[i,j]),2.)
+            if h[0] is not None: D[i,j]=h[3]
+    g=np.isnan(D)
+    if g.any(): ix=nd.distance_transform_edt(g,return_distances=False,return_indices=True);D=D[tuple(ix)]
+    D=nd.minimum_filter(D,pool,mode='nearest');D=nd.gaussian_filter(D,smooth,mode='nearest')-lift
+    D=D-ripple
+    T=O+Dv*D[...,None];Bk=O+Dv*(D+th)[...,None];V=np.concatenate([T.reshape(-1,3),Bk.reshape(-1,3)]);k=n*m;f=[];q=lambda i,j:i*m+j
+    for i in range(n-1):
+        for j in range(m-1): a,b,c,d=q(i,j),q(i+1,j),q(i,j+1),q(i+1,j+1);f+=[(a,b,c),(b,d,c),(a+k,c+k,b+k),(b+k,c+k,d+k)]
+    f=np.array(f);N=np.zeros_like(V);fn=np.cross(V[f[:,1]]-V[f[:,0]],V[f[:,2]]-V[f[:,0]])
+    if (fn[::4]*(-Dv[:-1,:-1].reshape(-1,3))).sum()<0: f=f[:,::-1];fn=-fn
+    [np.add.at(N,f[:,i],fn) for i in range(3)];N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-12)
+    rim=[[q(0,j) for j in range(m)],[q(i,m-1) for i in range(n)],[q(n-1,j) for j in range(m)][::-1],[q(i,0) for i in range(n)][::-1]];rv=[];rf=[];rn=[]
+    cen=T.reshape(-1,3).mean(0)
+    for L in rim:
+        for a,b in zip(L[:-1],L[1:]):
+            p=[V[a],V[b],V[a+k],V[b+k]];o=np.cross(V[b]-V[a],V[a+k]-V[a]);o/=np.linalg.norm(o)+1e-12;mid=(V[a]+V[b])/2;w=len(rv);sg=1 if o@(mid-T.reshape(-1,3)[np.linalg.norm(T.reshape(-1,3)-mid,axis=1).argsort()[6:14]].mean(0))>0 else -1;o=o*sg;rv+=p;rn+=[o]*4;t=[(w,w+1,w+2),(w+1,w+3,w+2)];rf+=t if sg>0 else [x[::-1] for x in t]
+    L1=np.r_[0,np.cumsum(np.linalg.norm(np.diff(T[:,m//2],axis=0),axis=1))];W1=np.stack([np.r_[0,np.cumsum(np.linalg.norm(np.diff(T[i],axis=0),axis=1))] for i in range(n)]);W1-=W1[:,m//2:m//2+1];uv=np.stack([W1,np.repeat(L1[:,None],m,1)],-1).reshape(-1,2)/tile;uv=np.concatenate([uv,uv,np.array(rv)[:,:2]/tile])
+    V2=np.concatenate([V,np.array(rv)]);F2=np.concatenate([f,np.array(rf)+len(V)]);N2=np.concatenate([N,np.array(rn)]);u=noise(V2,13,3);w=np.clip(noise(V2,34,6)*.9+noise(V2,90,2)*.7-.35,0,1);c=np.tile(lin(hx(col)),(len(V2),1))*(1+.16*u)[:,None];c=c+(lin(hx(0xcdb88e))-c)*(w*.42)[:,None]
+    add(z,mat,V2,F2,N2,c,uv,skin(V2) if skin else None);ALL.append((V2,F2,N2))
+    if stitch:
+        for e,L in zip(edges,rim):
+            if not e: continue
+            P=np.array([V[a] for a in L]);I=np.array([a//m for a in L]),np.array([a%m for a in L]);inn=np.stack([np.clip(I[0],1,n-2),np.clip(I[1],1,m-2)]);Q=T[inn[0],inn[1]];dirn=Q-P;dirn/=np.maximum(np.linalg.norm(dirn,axis=1,keepdims=True),1e-9);P=P+dirn*.0075;nr=N[np.array(L)];S=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];o=[]
+            for s_ in np.arange(.010,S[-1]-.010,.0125): at=lambda x:A_(*[np.interp(x,S,P[:,i]) for i in range(3)]);nn=A_(*[np.interp(s_,S,nr[:,i]) for i in range(3)]);o.append((at(s_-.0036)+nn*.0022,at(s_+.0036)+nn*.0022,nn))
+            if o: threads(z,o,.0013,stitch,skin)
+    return T,N[:k].reshape(n,m,3)
 def belt(): return [(A_(math.sin(a)*.5,1.004,math.cos(a)*.5),A_(-math.sin(a),0,-math.cos(a)),A_(0,1,0)) for a in np.linspace(0,2*pi,72,endpoint=False)]
 band('sk_shirt',[(A_(.004,y,.5),A_(0,0,-1),A_(1,0,0)) for y in np.linspace(1.02,1.44,34)],.030,.0022,'linen',0xe4d7ba,shirtW,lift=.0015,smooth=2,tile=.40)
 bt,_,_=band('sk_belt',belt(),.040,.0065,'leather',0x5a3620,lambda p:np.zeros((len(p),2)),closed=True,lift=.003,stitch=0xcdb27c,smooth=5)
+while PARTS[-1][0]=='sk_belt': PARTS.pop()
+ALL.pop()
 def brace(s): 
     o=[];c=A_(0,1.21,-.004)
     for a in np.linspace(-.335*pi,1.20*pi,64): d=A_(0,math.sin(a),math.cos(a));o.append((c+A_(s*(.088-.030*max(0,-math.cos(a))),0,0)+d*.5,-d,A_(1,0,0)))
@@ -141,29 +175,58 @@ for i in range(_m):
 _F=np.array(_F);_N=fnormal(_V,_F)
 if (_N*(_V*[1,0,1])).sum()<0: _F=_F[:,::-1];_N=-_N
 add('sk_shirt','linen',_V,_F,_N,np.tile(lin(hx(0xe6dabf)),(len(_V),1)),np.stack([np.repeat(np.arange(_m)*.0125,5),np.tile(np.arange(5)*.016,_m)],1)/.40,shirtW(_V));ALL.append((_V,_F,_N))
-for s in(-1,1): band('sk_strap',brace(s),.030,.0045,'leather',0x6b4226,kn,lift=.002,stitch=TH,smooth=3)
-# satchel strap: a slanted loop, over his left shoulder and down to the right hip
-u=A_(-.262,-.50,0);u/=np.linalg.norm(u);c0=A_(-.022,1.225,-.004);nrm=A_(u[1],-u[0],0)
-band('sk_strap',[(c0+(u*math.cos(a)+A_(0,0,1)*math.sin(a))*.6,-(u*math.cos(a)+A_(0,0,1)*math.sin(a)),nrm) for a in np.linspace(0,2*pi,92,endpoint=False)],.034,.0055,'leather',LE,kn,closed=True,lift=.004,stitch=TH,smooth=3)
+# ---------- the shop apron: canvas bib, split skirt so each half goes with its own leg, leather straps crossed behind
+AP=0x44566c;AS=0xc9b283
+ys=np.linspace(1.322,.998,30);O=[];Dd=[]
+for y in ys:
+    t=sst(1.10,1.032,y);ha=np.interp(y,[1.0,1.03,1.06,1.10,1.18,1.322],[1.92,1.86,1.52,1.12,.86,.62]);r=[]
+    for a in np.linspace(-ha,ha,33): d=A_(math.sin(a),0,math.cos(a));O.append(A_(0,y,-.012)+d*.5);Dd.append(-d)
+O=np.array(O).reshape(30,33,3);Dd=np.array(Dd).reshape(30,33,3)
+BT,BN=sheet('sk_apron',O,Dd,.0045,.0034,'twill',AP,kn,.42,(2.2,1.6),0,AS,(1,1,0,1))
+ys=np.linspace(1.012,.585,34)
+for s in(-1,1):
+    O=[];Dd=[];rp=np.zeros((34,22));lf=np.zeros((34,22))
+    for i,y in enumerate(ys):
+        cx=.085+max(0,.90-y)*math.tan(LG);a0=-math.atan2(cx-.0045,.115)*np.interp(y,[.58,.85,1.01],[.92,1,1]);a1=np.interp(y,[.58,.80,1.0],[1.18,1.42,1.60])
+        for j,u in enumerate(np.linspace(0,1,22)): a=a0+(a1-a0)*u;d=A_(s*math.sin(a),0,math.cos(a));O.append(A_(s*cx,y,-.004)+d*.42);Dd.append(-d);k=sst(.95,.60,y);rp[i,j]=k*(.0045*math.sin(u*9+s*1.3+y*3)+.003*math.sin(u*17+s));lf[i,j]=.0050+.011*k
+    sheet('sk_skirt',np.array(O).reshape(34,22,3),np.array(Dd).reshape(34,22,3),lf,.0034,'twill',AP,pantW,.42,(3.2,1.8),rp,AS,(0,1,1,1),7)
+    # a deep pocket on each half
+    O=[];Dd=[]
+    for y in np.linspace(.905,.765,12):
+        cx=.085+max(0,.90-y)*math.tan(LG)
+        for u in np.linspace(0,1,12): a=-.10+u*.98;d=A_(s*math.sin(a),0,math.cos(a));O.append(A_(s*cx,y,-.004)+d*.42);Dd.append(-d)
+    bul=.0055*np.outer(np.sin(np.linspace(.6,pi,12)),np.sin(np.linspace(0,pi,12)))+.0035*np.outer(np.linspace(1,0,12)**2,np.ones(12));sheet('sk_skirt',np.array(O).reshape(12,12,3),np.array(Dd).reshape(12,12,3),.0022,.0030,'twill',0x3c4d62,pantW,.42,(1.5,1.5),bul,AS,(1,1,1,1),3)
+# bib pocket, sewn in two: rule and pencils
+O=[];Dd=[]
+for y in np.linspace(1.262,1.172,10):
+    for x in np.linspace(-.058,.058,16): O.append(A_(x,y,.5));Dd.append(A_(0,0,-1))
+xx=np.linspace(-.058,.058,16);bul=np.outer(np.linspace(1,.15,10),.0070*np.abs(np.cos((xx-.014)/.058*pi*.9))**.6*(np.abs(xx)<.054)+.001);PT,PN=sheet('sk_apron',np.array(O).reshape(10,16,3),np.array(Dd).reshape(10,16,3),.0022,.0028,'twill',0x3c4d62,kn,.42,(1,1),bul,AS,(1,1,1,1),3)
+def xback(s):
+    o=[];c=A_(0,1.21,-.004)
+    for a in np.linspace(.205*pi,1.30*pi,62): d=A_(0,math.sin(a),math.cos(a));x=np.interp(a/pi,[.2,.36,.5,.66,.95,1.3],[.066,.082,.088,.070,.010,-.070]);o.append((c+A_(s*x,0,0)+d*.5,-d,A_(1,0,0)))
+    return o
+for s in(-1,1): band('sk_strap',xback(s),.026,.0045,'leather',0x7a4c2b,kn,lift=.002,stitch=TH,smooth=3)
+bt,_,_=band('sk_belt',belt(),.042,.0065,'leather',0x5a3620,lambda p:np.zeros((len(p),2)),closed=True,lift=.003,stitch=0xcdb27c,smooth=5)
 # buttons, buckle, brace clips
 B=bvh();hit=lambda o,d:np.array(B.ray_cast(Vector(o),Vector(d),2.)[0])
 def rbox(p,c,h,r): q=np.abs(p-np.array(c))-(np.array(h)-r);return np.linalg.norm(np.maximum(q,0),axis=-1)+np.minimum(q.max(-1),0)-r
 def pmesh(z,mat,f,lo,hi,h,n,col,ts=1.,bind=(I3,A_(0,0,0)),skin=None,colf=None,ax=None,shift=None):
     v,F,N=solid(f,lo,hi,h,n);c=np.tile(lin(hx(col)),(len(v),1)) if colf is None else colf(v,N);v=v if shift is None else v+shift;add(z,mat,v,F,N,c,None,skin(v) if skin else None,bind,ts,ax);return v,F,N
-for y in(1.10,1.18,1.26,1.34):
+for y in(1.362,):
     p=hit((.004,y,.5),(0,0,-1));lathe('sk_shirt','birch',[(0,-.002),(.0095,-.002),(.0105,.001),(.009,.0035),(.0065,.0030),(.005,.002),(0,.002)],0x9a7048,.5,16,rot(0,pi/2),p+[0,0,.0005]);PARTS[-1][7]=shirtW(PARTS[-1][2])
     threads('sk_shirt',[(p+[-.003,a,.0035],p+[.003,a,.0035],A_(0,0,1)) for a in(-.0018,.0018)],.0008,0xf4ecd8,shirtW)
 zb=bt[0,:,2].max()
 pmesh('pelvis','brass',lambda p:np.maximum(np.minimum(np.abs(rbox(p,(0,0,0),(.033,.029,.02),.010))-.0036,rbox(p,(.006,0,0),(.026,.0032,.004),.002)),np.abs(p[...,2])-.0042),(-.045,-.04,-.012),(.045,.04,.012),.0018,1300,0xe8bd62,1.,(I3,PEL),shift=A_(0,1.004,zb+.004)-PEL)
 for s in(-1,1):
-    p=hit((s*.088,1.065,.5),(0,0,-1));pmesh('sk_strap','brass',lambda q:np.maximum(np.abs(rbox(q,(0,0,0),(.020,.014,.02),.004))-.0026,np.abs(q[...,2])-.003),(-.03,-.025,-.008),(.03,.025,.008),.0018,500,0xe0b45a,skin=kn,shift=p+[0,0,.003])
+    p=hit((s*.064,1.306,.5),(0,0,-1));pmesh('sk_strap','brass',lambda q:np.maximum(np.abs(rbox(q,(0,0,0),(.0185,.0125,.02),.004))-.0026,np.abs(q[...,2])-.003),(-.03,-.025,-.008),(.03,.025,.008),.0018,500,0xe0b45a,skin=kn,shift=p+[0,0,.003])
+    for dx in(-.007,.007): p=hit((s*.064+dx,1.283,.5),(0,0,-1));lathe('sk_strap','brass',[(0,-.001),(.0040,-.001),(.0038,.001),(.002,.0024),(0,.0027)],0xe0b45a,1,12,rot(0,pi/2),p);PARTS[-1][7]=kn(PARTS[-1][2])
 # ---------- scarf
 S0=A_(0,1.468,.002)
 def scarf(p):
     q=p-S0;c,s=math.cos(.20),math.sin(.20);q=np.stack([q[...,0],q[...,1]*c+q[...,2]*s,q[...,2]*c-q[...,1]*s],-1);a=np.arctan2(q[...,0],q[...,2]*1.12);R=np.hypot(q[...,0],q[...,2]*1.12);t=np.arctan2(q[...,1],R-.076);r=np.hypot(R-.076,q[...,1]*.88)
     fold=.0050*np.sin(5*t+3*a+2.4*np.sin(a*2+.6))+.0028*np.sin(9*t-5*a+1.7*np.sin(3*a))+.003*noise(p,22,2);d=r-(.026+.004*np.cos(a))-fold
     k=ell(p,(.034,1.428,.108),(.021,.019,.016))-.0022*np.sin((p[...,0]*260+p[...,1]*190));d=smin(d,k,.006)
-    for (x0,y0,z0),(x1,y1,z1),w0,w1,ph in(((.036,1.42,.112),(.066,1.305,.146),.012,.034,0.),((.030,1.42,.112),(.010,1.325,.148),.011,.029,2.)):
+    for (x0,y0,z0),(x1,y1,z1),w0,w1,ph in(((.036,1.42,.112),(.062,1.342,.140),.012,.030,0.),((.030,1.42,.112),(.012,1.352,.142),.011,.026,2.)):
         a0=A_(x0,y0,z0);b0=A_(x1,y1,z1);D=b0-a0;t=np.clip(((p-a0)@D)/(D@D),0,1);q=p-a0-t[...,None]*D;w=w0+(w1-w0)*t;side=q[...,0]/w;rip=.0065*t*np.sin(side*3.3+ph)+.003*np.sin(side*7+ph+t*4)*t;e=np.sqrt((q[...,0]/w)**2+(q[...,1]/.012)**2);d=smin(d,np.maximum(np.abs(q[...,2]-rip)-.0032,(e-1)*.012),.004)
     return d
 def sc_col(v,N):
@@ -180,7 +243,7 @@ def head(p):
     e=ell(q,(.1035,.088,-.012),(.0125,.034,.0225));e=-smin(-e,ell(q,(.1135,.090,-.006),(.0085,.022,.0135)),.004);d=smin(d,e,.010)
     # lids over the eyeball
     r=np.linalg.norm(q-EYE,axis=-1);w=np.sqrt(np.clip(1-((x-.0405)/.0238)**2,0,1));yo=.1005+.0128*w-.0010*(x-.040)/.02;yu=.1005-.0098*w
-    d=np.maximum(d,.0222-r);lid=np.maximum(np.abs(r-.0240)-.0019,np.minimum(yo-y,y-yu));lid=np.maximum(np.maximum(lid,.064-z),np.abs(x-.043)-.033);d=smin(d,lid,.0032)
+    d=np.maximum(d,.0222-r);lid=np.maximum(np.abs(r-.0243)-.0025,np.minimum(yo-y,y-yu));lid=np.maximum(np.maximum(lid,.064-z),np.abs(x-.043)-.033);d=smin(d,lid,.0032)
     m=sst(.031,.014,x)*sst(.055,.075,z);ym=.0345+.0060*(x/.026)**2+.0012*(p[...,0]/.026)
     d-=m*(.0030*np.exp(-((y-ym-.0050)/.0040)**2)*(1-.4*np.exp(-(x/.005)**2))+.0044*np.exp(-((y-ym+.0070)/.0052)**2)-.0046*np.exp(-((y-ym)/.0017)**2)-.0020*np.exp(-((y-ym+.0175)/.005)**2))
     d+=.0022*np.exp(-((x-.0315)/.004)**2-((y-.041)/.007)**2)*sst(.05,.07,z)
@@ -189,7 +252,7 @@ def hcol(v,N):
     x=np.abs(v[:,0]);y,z=v[:,1],v[:,2];c=np.tile(lin(hx(SK)),(len(v),1));ch=np.exp(-((x-.054)/.020)**2-((y-.062)/.018)**2)*(z>.04);nz_=np.exp(-((x)/.014)**2-((y-.066)/.013)**2)*(z>.11);ym=.0345+.0060*(x/.026)**2;lp=np.exp(-((y-ym+.001)/.0072)**2)*sst(.027,.017,x)*(z>.07)
     c=c*(1-.26*(ch*.8+nz_*.6)[:,None]*A_(.05,.75,1.));c=c*(1-lp[:,None]*.38*A_(.22,.85,1.));gr=np.exp(-((y-ym)/.0020)**2)*sst(.030,.020,x)*(z>.07);return c*(1-.55*gr[:,None])*(1+.05*noise(v,40,8))[:,None]
 HB=(I3,HEA)
-pmesh('head','birch',head,(-.125,-.10,-.125),(.125,.24,.15),.0028,9000,0,1.35,HB,colf=hcol,ax=2)
+pmesh('head','birch',head,(-.125,-.10,-.125),(.125,.24,.15),.0024,10500,0,1.35,HB,colf=hcol,ax=2)
 for s in(-1,1): # glass eyes
     a=np.r_[np.linspace(0,.30,4),np.linspace(.32,.62,6),np.linspace(.65,.72,3),np.linspace(.78,2.2,8)];pr=[(math.sin(t),math.cos(t)) for t in a];gz=rot(-s*.04+.0,-.02);k0=len(PARTS);lathe('eyes','eye',[(r*.0217,h*.0217) for r,h in pr],0xffffff,1.,28,gz@rot(0,pi/2),(s*EYE[0],EYE[1],EYE[2]),HB)
     P=PARTS[-1];t=np.repeat(a,29);th=np.tile(np.arange(29),len(a));iris=lin(hx(0x7a4a22))*(1+.45*np.sin(th*2.3+np.sin(th*5.1))*.5)[:,None]*(.75+1.1*sst(.55,.32,t))[:,None];c=np.where((t<.31)[:,None],lin(hx(0x070504)),np.where((t<.63)[:,None],iris,np.where((t<.73)[:,None],lin(hx(0x2a1a10)),lin(hx(0xf3eada))*(1-.25*sst(.9,1.5,t))[:,None])));P[5]=c
@@ -290,6 +353,7 @@ pmesh('bag','leather',flap,(-.055,-.125,-.125),(.035,-.005,.125),.0034,2400,0,.4
 for z in(-.055,.055):
     pmesh('bag','leather',lambda p:np.minimum(rbox(p,(-.0435,-.112,z),(.0030,.045,.0105),.0025),rbox(p,(-.0425,-.150,z),(.006,.006,.0135),.002)),(-.055,-.17,z-.02),(-.035,-.055,z+.02),.0022,420,0x5e3820,.42,QB)
     pmesh('bag','brass',lambda p:np.maximum(np.abs(rbox(p,(0,-.128,z),(.9,.0115,.0145),.004))-.0020,np.abs(p[...,0]+.0475)-.0022),(-.053,-.145,z-.02),(-.042,-.11,z+.02),.0016,420,0xe2b75c,1,QB)
+for z in(-.050,.050): pmesh('bag','leather',lambda p:np.maximum(np.abs(rbox(p,(.022,.030,z),(.014,.052,.012),.006))-.0024,np.abs(p[...,2]-z)-.0105),(0,-.035,z-.02),(.045,.095,z+.02),.0026,420,0x5e3820,.42,QB)
 def zed(p): 
     s=np.linspace(-.060,.0,500);d=flap(np.stack([s,np.full(500,p[0]),np.full(500,p[1])],-1));return A_(s[np.argmax(d<0)]-.0004,p[0],p[1])
 path=[(-.035-.0014*i,-.0945) for i in range(37)]+[(-.0885+.010*0-.0,-.0945+.0052*i) for i in range(1,36)];path=[(max(-.099+.018*math.cos(b*24)*1.0+.0,a),b) for a,b in path]+[(-.035-.0014*(36-i),.0945) for i in range(37)]
@@ -310,13 +374,49 @@ pmesh('chest','leather',cradle,(-.19,-.04,-.12),(.19,.36,.12),.0042,2600,0,.42,(
 def cz(x,y): z=np.linspace(-.16,.0,900);d=cradle(np.stack([np.full(900,x),np.full(900,y),z],-1));return A_(x,y,z[np.argmax(d<0)]-.0006)
 _l=[(-.145,y) for y in np.arange(.225,.0,-.0065)]+[(x,-.004) for x in np.arange(-.145,.146,.0065)]+[(.145,y) for y in np.arange(.0,.226,.0065)];_t=[(x,(.60-.13*math.cos(min(max(x/.46*5,-pi),pi)))*.46-.012) for x in np.arange(-.145,.146,.0065)]
 for L_ in(_l,_t): threads('chest',[(SR@cz(*L_[i])+SP,SR@cz(*L_[i+1])+SP,SR@A_(0,0,-1)) for i in range(0,len(L_)-1,2)],.0016,TH,bind=(I3,CHE))
+# ---------- what a woodworker carries
+def pencil(z,p0,p1,flat_,col,bind,shift=A_(0,0,0),tip=True,ferr=False):
+    p0,p1=np.array(p0,float),np.array(p1,float);L=np.linalg.norm(p1-p0);y=(p1-p0)/L;x=np.cross(y,A_(0,0,1) if flat_ else A_(1,0,0));x/=np.linalg.norm(x);R=np.stack([x,y,np.cross(x,y)],1);m=8 if flat_ else 6;sc=(1.45,1,.72) if flat_ else (1,1,1);r=.0068 if flat_ else .0056
+    def piece(prof,c,mat,seg=m):
+        V=[];f=[];N=[]
+        for (ra,ya),(rb,yb) in zip(prof[:-1],prof[1:]):
+            for j in range(seg):
+                a,b=(j-.5)*2*pi/seg,(j+.5)*2*pi/seg;q=[A_(math.sin(t)*rr*sc[0],yy,math.cos(t)*rr*sc[2]) for t,rr,yy in((a,ra,ya),(b,ra,ya),(a,rb,yb),(b,rb,yb))];n=np.cross(q[1]-q[0],q[2]-q[0])+np.cross(q[3]-q[1],q[2]-q[1]);n/=np.linalg.norm(n)+1e-12;k=len(V);V+=q;N+=[n]*4;f+=[(k,k+1,k+2),(k+1,k+3,k+2)]
+        V=np.array(V)@R.T+p0+shift;add(z,mat,V,np.array(f),np.array(N)@R.T,c,V[:,[1,0]]/.4,bind=bind)
+    t=.026 if tip else 0;piece([(1e-5,0),(r,0),(r,L-t)],col,'paint')
+    if tip: piece([(r*.97,L-t),(r*.30,L-.007)],0xe8c795,'birch');piece([(r*.30,L-.007),(1e-5,L)],0x2a2a2e,'steel')
+    if ferr: piece([(r*1.10,.012),(r*1.10,.026),(r,.0262)],0xcfae5c,'brass',12);piece([(1e-5,-.004),(r*1.02,-.003),(r*1.02,.012)],0xd9867c,'rubber',12)
+zp=lambda x,y:hit((x,y,.5),(0,0,-1))[2]
+Bp=bvh();zb0=np.interp(1.25,[1.0],[0]) if 0 else None
+base_=BVHTree.FromPolygons(np.concatenate([BT.reshape(-1,3)]).tolist(),[(i*33+j,(i+1)*33+j,(i+1)*33+j+1,i*33+j+1) for i in range(29) for j in range(32)])
+bz=lambda x,y:np.array(base_.ray_cast(Vector((x,y,.5)),Vector((0,0,-1)),2.)[0])[2]
+IC=(I3,CHE);w=lambda x,y,o:A_(x,y,bz(x,y)+o)-CHE
+pencil('chest',w(.022,1.185,.0065),w(.018,1.318,.0095),False,0xe3a62a,IC);pencil('chest',w(.037,1.185,.0065),w(.040,1.300,.0085),False,0x2f6b4a,IC);pencil('chest',w(.050,1.190,.0055),w(.0535,1.308,.0085),True,0xb8322a,IC)
+def rule(p): return rbox(p,(0,0,0),(.0125,.075,.0016),.0008)
+_r=w(-.030,1.258,.0078);_t=A_(0,bz(-.030,1.30)-bz(-.030,1.21),0)[1]/.09;_R=rot(0,_t,.05);pmesh('chest','steel',rule,(-.02,-.08,-.006),(.02,.08,.006),.0024,300,0xd6dade,1.,IC);P=PARTS[-1];P[2]=P[2]@_R.T+_r;P[4]=P[4]@_R.T
+_m=[]
+for i in range(19): L_=.0075 if i%4==0 else .0052 if i%2==0 else .0036;yy=.068-i*.0062;_m.append((_R@A_(.0118,yy,.0017)+_r,_R@A_(.0118-L_,yy,.0017)+_r,_R@A_(0,0,1)))
+threads('chest',_m,.0006,0x1c1c20,None,'paint',IC)
+# tape measure, clipped on the belt
+_a=.66;_d=A_(math.sin(_a),0,math.cos(_a));_h=bvh().ray_cast(Vector(A_(0,1.0,-.004)+_d*.5),Vector(-_d),2.);TR=rot(_a);TP=np.array(_h[0])+_d*.0230-PEL+A_(0,-.026,0);PZ=(I3,PEL)
+def tz(P): P[2]=P[2]*[1.22,1.22,1.1]@TR.T+TP;P[4]=P[4]@TR.T
+def tape(p): d=smin(rbox(p,(0,.003,0),(.037,.035,.0165),.0125),rbox(p,(-.006,-.018,0),(.040,.017,.0165),.007),.004);return d
+def tcol(v,N): e=(np.abs(v[:,2])>.0125)|(np.abs(N[:,2])>.75);k=np.hypot(v[:,0]-.002,v[:,1]-.004);c=np.where((e&(k<.0265))[:,None],lin(hx(0x1b1c20)),lin(hx(0xf4b81c)));c=np.where((e&(k<.0205))[:,None],lin(hx(0xf6eedb)),c);c=np.where((e&(k<.0205)&(np.abs(v[:,1]-.004)<.0055)&(np.abs(v[:,0]-.002)<.013))[:,None],lin(hx(0xb8322a)),c);return np.where((np.abs(v[:,2])<.0045)[:,None],lin(hx(0x23252a)),c)
+pmesh('pelvis','paint',tape,(-.055,-.045,-.025),(.045,.045,.025),.0019,4600,0,1.,PZ,colf=tcol);tz(PARTS[-1])
+pmesh('pelvis','paint',lambda p:np.minimum(rbox(p,(-.052,-.0305,0),(.010,.0012,.0115),.0006),9),(-.07,-.036,-.016),(-.035,-.025,.016),.0014,260,0xf2c230,1.,PZ);tz(PARTS[-1])
+pmesh('pelvis','steel',lambda p:np.minimum(rbox(p,(-.0625,-.0345,0),(.0010,.0062,.0118),.0005),rbox(p,(.0,.012,-.0195),(.011,.026,.0012),.0006)),(-.07,-.046,-.026),(.016,.044,.016),.0014,400,0xcfd4d8,1.,PZ);tz(PARTS[-1])
+# two chisel handles standing in the back pouch
+for dx,dz_,c in((-.004,-.017,0xb5713a),(.004,.014,0x8c4a26)):
+    o=PB[0]@A_(dx,.018,dz_)+PB[1]-PEL;R=rot(0,.10*np.sign(dz_),.06);lathe('pelvis','birch',[(.0065,-.01),(.0075,.010),(.0098,.028),(.0092,.046),(.0100,.055),(.0085,.061),(0,.062)],c,.5,18,R,o,PZ);lathe('pelvis','brass',[(.0083,.006),(.0088,.007),(.0088,.013),(.0083,.014)],0xdcb45c,1,18,R,o,PZ)
+# carpenter's pencil behind the ear
+pencil('earpencil',(-.1370,.1285,-.070),(-.1205,.1400,.108),True,0xb8322a,HB)
 # ---------- shade: how much sky each point sees, near things only
-V=[];Fs=[];k=0;W=[]
+V=[];Fs=[];k=0;W=[];Fb=[];HID=('sk_apron','sk_skirt','sk_strap','chest','dothat','dotbraid','earpencil')
 def world(P): R,t=P[8];return P[2]@np.asarray(R).T+t
 for P in PARTS:
     w=world(P);W.append(w)
-    for s in((1,-1) if P[0] in('uarm','farm','hand','shin','foot') else (1,)): V.append(w*[s,1,1]);Fs.append(P[3]+k);k+=len(w)
-T=BVHTree.FromPolygons(np.concatenate(V).tolist(),np.concatenate(Fs).tolist());g=np.arange(40);ph=np.arccos(1-(g+.5)/40);th=g*2.39996;H=np.stack([np.sin(ph)*np.cos(th),np.sin(ph)*np.sin(th),np.cos(ph)],1)
+    for s in((1,-1) if P[0] in('uarm','farm','hand','shin','foot') else (1,)): V.append(w*[s,1,1]);Fs.append(P[3]+k);P[0] in HID or Fb.append(P[3]+k);k+=len(w)
+T=BVHTree.FromPolygons(np.concatenate(V).tolist(),np.concatenate(Fs).tolist());TB=BVHTree.FromPolygons(np.concatenate(V).tolist(),np.concatenate(Fb).tolist());g=np.arange(40);ph=np.arccos(1-(g+.5)/40);th=g*2.39996;H=np.stack([np.sin(ph)*np.cos(th),np.sin(ph)*np.sin(th),np.cos(ph)],1)
 zs={};nt=0
 for P,w in zip(PARTS,W):
     if P[1]=='eye': ao=np.ones(len(w))
@@ -325,7 +425,7 @@ for P,w in zip(PARTS,W):
         for i in range(len(w)):
             z=Vector(n[i]);q=z.to_track_quat('Z','Y').to_matrix();o=Vector(w[i])+z*.0022;s=0
             for h in H:
-                h_=T.ray_cast(o,q@Vector(h),.16);s+=1 if h_[0] is None else min(1,(h_[3]/.16)**.8)*.9
+                h_=(TB if P[0] in('sk_shirt','sk_pants','head','hair') else T).ray_cast(o,q@Vector(h),.16);s+=1 if h_[0] is None else min(1,(h_[3]/.16)**.8)*.9
             ao[i]=s/40
     f=(.22+.78*np.clip(ao*1.12,0,1)**1.25)[:,None];P[5]=np.clip(P[5]*(f+(1-f)*f*.25*A_(1,.55,.3)),0,1)
     if P[0] not in zs: zs[P[0]]=Zone(P[0],256)
