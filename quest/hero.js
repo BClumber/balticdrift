@@ -44,7 +44,13 @@ export class Hero {
   }
   set(p, k = 14) { this.t = p; this.k = k }
   snap(p) { this.t = p; Object.assign(this.p, p) }
+  shatter(v, floor) { // a wooden man comes apart at the pegs
+    if (this.bits) return; this.g.updateMatrixWorld(true); const root = this.g.parent; this.bits = this.body.children.filter(o => o.visible).map(o => { const h = { o, p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone(), y0: 0 }; root.attach(o); const c = o.position, a = Math.random() * TAU, k = 2 + Math.random() * 3.4; h.v = new T.Vector3(v.x * .55 + Math.sin(a) * k, Math.max(0, v.y * .3) + 4 + Math.random() * 5, v.z * .55 + Math.cos(a) * k); h.w = new T.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(22); h.f = floor; return h })
+  }
+  mend() { if (!this.bits) return; for (const b of this.bits) { this.body.add(b.o); b.o.position.copy(b.p); b.o.quaternion.copy(b.q); b.o.scale.copy(b.s) } this.bits = null }
+  tumble(dt) { for (const b of this.bits) { const p = b.o.position; b.v.y -= 24 * dt; p.addScaledVector(b.v, dt); const y = b.f(p.x, p.y, p.z) + .16; if (p.y < y) { p.y = y; if (b.v.y < -2) { b.v.y *= -.38; b.w.multiplyScalar(.7) } else b.v.y = 0; const k = Math.exp(-3.2 * dt); b.v.x *= k; b.v.z *= k; b.w.multiplyScalar(Math.exp(-5 * dt)) } const w = b.w.length(); if (w > .01) b.o.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(b.w.clone().divideScalar(w), w * dt)) } }
   update(dt, acc = 0) {
+    if (this.bits) return this.tumble(dt);
     const p = this.p, t = this.t, k = 1 - Math.exp(-this.k * dt); for (const n of N) { if (n === 'prx' && Math.abs(t[n] - p[n]) > PI) p[n] += t[n] > p[n] ? TAU : -TAU; p[n] += (t[n] - p[n]) * k } this.sq = damp(this.sq, 0, 9, dt);
     const y = p.py - this.sq * .26; this.pelvis.position.set(p.px, y, p.pz); E.set(p.prx, p.pry, p.prz, 'YXZ'); this.pelvis.quaternion.setFromEuler(E);
     const qp = this.pelvis.quaternion, sp = V3(0, .10, 0).applyQuaternion(qp).add(this.pelvis.position); this.belly.position.copy(sp); E.set(p.prx + p.crx * .5, (p.pry + p.cry) * .5, p.prz + p.crz * .5, 'YXZ'); this.belly.quaternion.setFromEuler(E);

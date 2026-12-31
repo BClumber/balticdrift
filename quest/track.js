@@ -1,0 +1,44 @@
+// The Master's little road, plus buoys for the flooded course: you can always see where the course goes.
+import { T, V3, scene, material, clamp, lerp, sst, U, PI } from './engine.js';
+const L3 = h => new T.Color(h).toArray();
+class Mesher { constructor() { this.P = []; this.N = []; this.U = []; this.C = []; this.L = []; this.I = [] }
+  quad(a, b, c, d, n, uv, col, lit) { const k = this.P.length / 3; for (const [i, p] of [a, b, c, d].entries()) { this.P.push(p.x, p.y, p.z); this.N.push(n.x, n.y, n.z); this.U.push(...uv[i]); this.C.push(...col); this.L.push(...lit[i]) } const f = V3().subVectors(b, a).cross(V3().subVectors(c, a)).dot(n) > 0; this.I.push(...(f ? [k, k + 1, k + 2, k, k + 2, k + 3] : [k, k + 2, k + 1, k, k + 3, k + 2])) }
+  mesh(m) { const g = new T.BufferGeometry(); for (const [n, a, s] of [['position', this.P, 3], ['normal', this.N, 3], ['uv', this.U, 2], ['color', this.C, 3], ['lit', this.L, 3]]) g.setAttribute(n, new T.Float32BufferAttribute(a, s)); g.setIndex(this.I); const q = new T.Mesh(g, m); q.receiveShadow = true; q.frustumCulled = false; return q } }
+export function road(C, half, s0, s1, sf, light) { // a strip of sandpaper with painted lines; a board with low rails carries it down from the bench
+  const top = new Mesher(), board = new Mesher(), paint = new Mesher(), up = V3(0, 1, 0), st = 1.5, W = [1, 1, 1], grit = [.34, .30, .29], cream = [.86, .80, .66], yel = [.95, .62, .10], g = new T.Group();
+  const at = s => { const c = C.at(s), d = C.dir(s), r = V3(-d.z, 0, d.x).normalize(), w = half(s) + .85, p = (o, y) => c.clone().addScaledVector(r, o).setY(c.y + y); return { s, r, w, p, d, l: light(c.x, c.y, c.z), n: V3().crossVectors(r, d).normalize() } }; let a = at(s0);
+  const N4 = [[0, 0], [.02, 0], [.02, .02], [0, .02]];
+  for (let s = s0 + st; s <= s1 + .01; s += st) {
+    const b = at(Math.min(s, s1)), q = [a.l, a.l, b.l, b.l], n = a.n.y < 0 ? a.n.clone().negate() : a.n, fl = a.s >= sf;
+    for (let j = 0; j < 4; j++) { const f = j / 2 - 1, h = (j + 1) / 2 - 1; top.quad(a.p(a.w * f, 0), a.p(a.w * h, 0), b.p(b.w * h, 0), b.p(b.w * f, 0), n, [[a.s / 9, f * a.w / 9], [a.s / 9, h * a.w / 9], [b.s / 9, h * b.w / 9], [b.s / 9, f * b.w / 9]], grit, q) }
+    const strip = (o1, o2, o3, o4, c) => paint.quad(a.p(o1, .02), a.p(o2, .02), b.p(o4, .02), b.p(o3, .02), n, N4, c, q);
+    for (const e of [-1, 1]) { strip(e * (a.w - .75), e * (a.w - .5), e * (b.w - .75), e * (b.w - .5), cream); const H = fl ? -.12 : -.7; board.quad(a.p(e * a.w, 0), b.p(e * b.w, 0), b.p(e * b.w, H), a.p(e * a.w, H), a.r.clone().multiplyScalar(e), [[a.s / 7, 1], [b.s / 7, 1], [b.s / 7, 0], [a.s / 7, 0]], fl ? [.5, .4, .32] : W, q);
+      if (!fl) { const i = o => e * (a.w - o), k = o => e * (b.w - o); board.quad(a.p(i(0), .5), a.p(i(.4), .5), b.p(k(.4), .5), b.p(k(0), .5), up, [[a.s / 7, 0], [a.s / 7, .1], [b.s / 7, .1], [b.s / 7, 0]], W, q); for (const [o, t] of [[.4, -1], [0, 1]]) board.quad(a.p(i(o), .5), b.p(k(o), .5), b.p(k(o), 0), a.p(i(o), 0), a.r.clone().multiplyScalar(e * t), [[a.s / 7, 0], [b.s / 7, 0], [b.s / 7, .1], [a.s / 7, .1]], W, q) } }
+    a = b
+  }
+  // painted down the middle: two dashes, then an arrow pointing the way
+  for (let s = s0 + 6, i = 0; s < s1 - 8; s += 8, i++) { const len = i % 3 === 2 ? 0 : 3.6; if (len) { for (let k = 0; k < 3; k++) { const A = at(s + k * len / 3), B = at(s + (k + 1) * len / 3); paint.quad(A.p(-.16, .025), A.p(.16, .025), B.p(.16, .025), B.p(-.16, .025), up, N4, yel, [A.l, A.l, B.l, B.l]) } } else { const A = at(s - 1.4), M = at(s + 2), B = at(s + 4.6), q = [A.l, A.l, M.l, M.l]; paint.quad(A.p(-.42, .03), A.p(.42, .03), M.p(.42, .03), M.p(-.42, .03), up, N4, yel, q); paint.quad(M.p(-1.35, .03), M.p(1.35, .03), B.p(.02, .03), B.p(-.02, .03), up, N4, yel, q) } }
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 12; j++) { const A = at(s1 - 15 + i * 1.1), B = at(s1 - 13.9 + i * 1.1), w = A.w - .8, o = -w + j * w / 6, e = o + w / 6; paint.quad(A.p(o, .025), A.p(e, .025), B.p(e, .025), B.p(o, .025), up, N4, (i + j) % 2 ? [.09, .07, .06] : cream, [A.l, A.l, B.l, B.l]) }
+  const v = { vl: 1 }; g.add(top.mesh(material('dust', null, {}, v)), board.mesh(material('birch', null, {}, v)), paint.mesh(material('paint', null, {}, v))); return g
+}
+let cT; function arrows() { if (cT) return cT; const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#e9a51c'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#2a1a10'; for (const o of [18, 98, 178]) { x.beginPath(); x.moveTo(o, 16); x.lineTo(o + 26, 16); x.lineTo(o + 62, 64); x.lineTo(o + 26, 112); x.lineTo(o, 112); x.lineTo(o + 36, 64); x.fill() } cT = new T.CanvasTexture(c); cT.colorSpace = T.SRGBColorSpace; cT.anisotropy = 4; return cT }
+export function signs(C, half, s0, s1, y0 = 0) { // arrow boards on the outside of every real bend
+  const g = new T.Group(); g.spots = []; const bm = new T.MeshStandardMaterial({ map: arrows(), roughness: .6, emissive: 0xffffff, emissiveMap: arrows(), emissiveIntensity: .28 }), pm = new T.MeshStandardMaterial({ color: 0x8a6a44, roughness: .8 }), bg = new T.PlaneGeometry(4.4, 2.2), pg = new T.BoxGeometry(.28, 2.6, .28); let last = -99;
+  for (let s = s0; s < s1; s += 1) { const k = C.bend(s); if (Math.abs(k) < .017 || s - last < 24) continue; last = s; const c = C.at(s), d = C.dir(s), e = Math.sign(k), r = V3(-d.z, 0, d.x), o = half(s) + 5; for (const sg of [e]) { const p = c.clone().addScaledVector(r, -sg * o); if (Math.hypot(p.x - 104, p.z - 60) < 26) continue; const b = new T.Mesh(bg, bm), q = C.dir(s - 14), f = Math.atan2(-q.x, -q.z); b.position.copy(p).setY(c.y + y0 + 2.7); b.rotation.y = f; b.scale.x = sg > 0 ? 1 : -1; if (sg < 0) { b.material = bm.clone(); b.material.side = T.BackSide } b.castShadow = true; g.add(b); g.spots.push([p.x, p.z]); for (const h of [-1.4, 1.4]) { const z = new T.Mesh(pg, pm); z.position.copy(p).add(V3(Math.cos(f) * h, 0, -Math.sin(f) * h)).setY(c.y + y0 + .7).addScaledVector(q, .2); g.add(z) } } } return g
+}
+export function buoys(C, half, wl) {
+  const n = Math.floor(C.L / 11) * 2, m = new T.InstancedMesh(new T.SphereGeometry(.62, 16, 12), new T.MeshStandardMaterial({ color: 0xffffff, roughness: .35 }), n), M = new T.Matrix4(), a = new T.Color(0xd8441f), b = new T.Color(0xf4ead0); const pos = []; for (let i = 0; i < n; i++) { const s = (i >> 1) * 11 + 3, c = C.at(s), d = C.dir(s), e = i % 2 ? 1 : -1, w = half(s) + 1.3; pos.push(V3(c.x - d.z * w * e, wl, c.z + d.x * w * e)); m.setColorAt(i, (i >> 1) % 2 ? a : b) } m.frustumCulled = false; m.castShadow = false; m.tick = f => { for (let i = 0; i < n; i++) { const p = pos[i]; M.makeTranslation(p.x, wl + f(p.x, p.z) + .15, p.z); m.setMatrixAt(i, M) } m.instanceMatrix.needsUpdate = true }; return m
+}
+
+/* ---------- the floor you can drive on: 600 x 400 half-unit cells, solid or how high the loose stuff is ---------- */
+export class Floor {
+  constructor(buf, stamps) { // stamps: extra solid circles [x, z, r] and boxes [x0, z0, x1, z1]
+    const B = new Uint8Array(buf), n = B.length, D = this.D = new Float32Array(n), w = 600; this.B = B; const so = new Uint8Array(n); for (let i = 0; i < n; i++) so[i] = B[i] === 255 ? 1 : 0;
+    for (const q of stamps) { const bx = q.length === 4, [x0, z0, x1, z1] = bx ? q : [q[0] - q[2], q[1] - q[2], q[0] + q[2], q[1] + q[2]]; for (let j = Math.max(0, (z0 + 100) * 2 | 0); j <= Math.min(399, (z1 + 100) * 2 | 0); j++) for (let i = Math.max(0, (x0 + 150) * 2 | 0); i <= Math.min(599, (x1 + 150) * 2 | 0); i++) if (bx || Math.hypot(i / 2 - 149.75 - q[0], j / 2 - 99.75 - q[1]) <= q[2]) so[j * w + i] = 1 }
+    const pass = inv => { const F = new Float32Array(n).fill(99); for (let i = 0; i < n; i++) if (so[i] ^ inv) F[i] = 0; const a = .5, b = .7071; for (let j = 1; j < 399; j++) for (let i = 1; i < 599; i++) { const k = j * w + i; F[k] = Math.min(F[k], F[k - 1] + a, F[k - w] + a, F[k - w - 1] + b, F[k - w + 1] + b) } for (let j = 398; j > 0; j--) for (let i = 598; i > 0; i--) { const k = j * w + i; F[k] = Math.min(F[k], F[k + 1] + a, F[k + w] + a, F[k + w + 1] + b, F[k + w - 1] + b) } return F }; const o = pass(0), i2 = pass(1); for (let i = 0; i < n; i++) D[i] = so[i] ? .25 - i2[i] : o[i] - .25
+  }
+  s(A, x, z) { const u = clamp((x + 150) * 2 - .5, 1, 597), v = clamp((z + 100) * 2 - .5, 1, 397), i = u | 0, j = v | 0, f = u - i, g = v - j, k = j * 600 + i, q = A === this.D ? t => t : t => t === 255 ? 0 : t / 80; return (q(A[k]) * (1 - f) + q(A[k + 1]) * f) * (1 - g) + (q(A[k + 600]) * (1 - f) + q(A[k + 601]) * f) * g }
+  dist(x, z) { return this.s(this.D, x, z) }
+  high(x, z) { return this.s(this.B, x, z) }
+  out(x, z) { const e = .5, a = this.dist(x + e, z) - this.dist(x - e, z), b = this.dist(x, z + e) - this.dist(x, z - e), m = Math.hypot(a, b) || 1; return [a / m, b / m] }
+}
