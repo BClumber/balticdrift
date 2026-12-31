@@ -1,5 +1,5 @@
 // The bug button: freezes the game, keeps the picture and the exact spot, takes a note, and hands the lot over in one go.
-import { $, release, toast } from './ui.js';
+import { $, live, release, toast } from './ui.js';
 const KEY = 'finn.notes', ON = 'finn.bugs', MAX = 30, read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || [] } catch { return [] } };
 export function bugs(X) { // X: state(), names, pause(on), render(), canvas
   let L = read(), shot = null, mark = null, kind = 'Bug', was = 0, list = 0; const errs = [], trail = []; let tt = 0;
@@ -10,11 +10,12 @@ export function bugs(X) { // X: state(), names, pause(on), render(), canvas
   const w = el('div', 'sheet scroll'); w.id = 'note'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Bug and idea notes'); document.body.append(w);
   for (const n of ['keydown', 'keyup', 'pointerdown', 'contextmenu', 'selectstart', 'dblclick']) w.addEventListener(n, e => { e.stopPropagation(); if (n === 'keydown' && e.code === 'Escape') close() });
   const on = v => { document.body.classList.toggle('bugs', !!v); try { localStorage.setItem(ON, v ? 1 : 0) } catch { } label() }, isOn = () => document.body.classList.contains('bugs'), t1 = el('button', 'go alt'), t2 = el('button', 'go alt'); t1.id = 'bugT'; t2.id = 'bugL';
-  const label = () => { t1.textContent = isOn() ? 'Bug button on' : 'Bug button off'; const n = L.filter(n => !n.sent).length; t2.textContent = n ? `Notes (${n})` : 'Notes'; t2.hidden = !L.length; b.textContent = 'Bug' }; $('snd').after(t1, t2); t1.onclick = () => on(!isOn()); t2.onclick = () => { was = 0; show(1) };
+  const label = () => { t1.textContent = isOn() ? live.touch ? 'Bug button on' : 'Bug button on, press B' : 'Bug button off'; const n = L.filter(n => !n.sent).length; t2.textContent = n ? `Notes (${n})` : 'Notes'; t2.hidden = !L.length; b.textContent = 'Bug' }; $('snd').after(t1, t2); t1.onclick = () => on(!isOn()); t2.onclick = () => { was = 0; show(1) };
   function snap() { try { X.render(); const c = X.canvas, W = Math.min(540, c.width), H = Math.round(W * c.height / c.width), k = document.createElement('canvas'); k.width = W; k.height = H; k.getContext('2d').drawImage(c, 0, 0, W, H); return k } catch { return null } }
   const cur = () => { const s = X.state(); return { s, tr: trail.slice(-24), er: errs.slice(), scr: innerWidth + 'x' + innerHeight, fps: X.fps(), ua: (navigator.userAgent.match(/\(([^)]*)\)/) || [])[1] || '' } };
   const press = () => { if (w.classList.contains('on')) return; release(); shot = snap(); mark = null; shotAt = cur(); was = X.pause(1); kind = 'Bug'; show(0) }; let shotAt = null;
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation() }); b.addEventListener('click', press); b.addEventListener('touchend', e => { e.preventDefault(); press() });
+  addEventListener('keydown', e => { if (e.code === 'KeyB' && !e.repeat && isOn() && !w.classList.contains('on') && !document.body.classList.contains('menu')) { e.preventDefault(); press() } });
   function close() { w.classList.remove('on'); w.replaceChildren(); shot = null; if (was) { X.pause(0, was); was = 0 } label() }
   const place = n => `Chapter ${n.ch + 1}, ${X.names[n.ch] || ''}`;
   const draw = c => { const x = c.getContext('2d'); x.drawImage(shot, 0, 0); if (mark) { for (const [q, l] of [['#000a', 9], ['#ff3b1f', 5]]) { x.strokeStyle = q; x.lineWidth = l; x.beginPath(); x.arc(mark[0] * c.width, mark[1] * c.height, c.width * .085, 0, 7); x.stroke() } } };
