@@ -4,9 +4,13 @@ BK.BAKING=True
 which,spp=sys.argv[1],int(sys.argv[2])
 if which=='clock':
     zs=pickle.load(open('clock.pkl','rb'));exec(open('clights.py').read());o=setup(zs,*CL_ENV,**CL)
+elif which=='wing':
+    zs=pickle.load(open('wing.pkl','rb'));L=json.load(open('wing.json'))['lamps'];o=setup(zs,(.62,.75,1),.4,areas=[((x,55.9,z),(0,-1,.0001),24,5,(1,.965,.91),9500) for x,y,z in L])
+elif which=='mill':
+    zs=pickle.load(open('mill.pkl','rb'));L=json.load(open('mill.json'))['lamps'];o=setup(zs,(.62,.75,1),.4,areas=[((x,51.9,z),(0,-1,.0001),24,5,(1,.965,.91),8600) for x,y,z in L]+[((48+s*27,24,28),(-s,-.1,.0001),2.6,19,(1,.98,.95),2600) for s in(-1,1)])
 elif which=='attic':
     zs=pickle.load(open('attic.pkl','rb'));o=setup(zs,(.62,.80,1),2.6,sun=((-.62,-.70,-.18),(1,.74,.46),14.,.012))
 else:
     zs=pickle.load(open('shop.pkl','rb'));p=json.load(open('shop.json'))['pts']['lamps'];o=setup(zs,(.62,.80,1),1.2,**shop_lights(p))
 for z in zs:
-    if which in('clock','attic','shop',z.name): finish(BK.bake(o[z.name],z.size,spp,''),labels(z),z.name)
+    if which in('clock','attic','wing','mill','shop',z.name): finish(BK.bake(o[z.name],z.size,spp,''),labels(z),z.name)

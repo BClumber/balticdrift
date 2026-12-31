@@ -2,7 +2,8 @@ import pickle,numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 from bake import labels
-for f in('shop','attic','clock'):
+import sys
+for f in(sys.argv[1:] or ('shop','attic','clock','wing')):
     for z in pickle.load(open(f+'.pkl','rb')):
         a=np.load(z.name+'.npy').astype('f4');lab=labels(z);
         for it in range(2):

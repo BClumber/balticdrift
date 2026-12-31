@@ -1,0 +1,13 @@
+src=open('/tmp/pz.py').read();i=src.index('b.ev("__g.build(11,0,true)")');exec(src[:i])
+b.ev("""window.act2=(name)=>{const a=__g.S.acts.filter(a=>a.on&&(!a.if||a.if())&&a.name==name)[0];if(!a)return 'none '+name;const F=__g.F;F.pos.copy(a.p);F.v.set(0,0,0);F.st='ground';__g.sim(4);__g.bot.act=1;__g.sim(3);return name};0""")
+b.ev("__g.build(26,0,true)");b.g.wait_for_timeout(700);b.ev("__g.sim(420)")
+for k in('red','black','red','yellow'): print(b.ev(f"act2('Add {k}')"));b.ev("__g.sim(30)")
+s();print(b.ev("act2('Add black')"));b.ev("__g.sim(130)");s();b.ev("__g.sim(160)");s();b.ev("__g.F.pos.set(40,.5,22);__g.sim(150)");s();b.ev("__g.F.hp=3;__g.sim(70)");s();print(b.st())
+for i in range(3): print(b.ev("act2('Close valve')"));b.ev("__g.F.hp=3;__g.sim(90)")
+b.ev("__g.sim(60)");s();print(b.st(),b.E[:3])
+b.ev("__g.build(24,0)");b.ev("__g.sim(200)");
+for i in (1,3,2): print(b.ev("""(()=>{const a=__g.S.acts.filter(a=>a.name=='Load coil')[%d],F=__g.F;F.pos.copy(a.p);F.st='ground';F.v.set(0,0,0);__g.sim(4);__g.bot.act=1;__g.sim(3);return __g.S.cm.r})()"""%i));b.ev("__g.sim(80)");s();b.ev("__g.sim(120)")
+print(b.ev("JSON.stringify([__g.S.cm.r,__g.S.run])"))
+b.ev("__g.build(25,0)");b.ev("__g.sim(200)")
+for r,i in ((0,1),(1,2),(2,3)): b.ev("""(()=>{const a=__g.S.acts.filter(a=>a.name=='Load it')[%d],F=__g.F;F.pos.copy(a.p);F.st='ground';F.v.set(0,0,0);__g.sim(4);__g.bot.act=1;__g.sim(3)})()"""%i);b.ev("__g.sim(85)");s();b.ev("__g.sim(130)");print(b.ev("__g.S.A.r"))
+b.ev("__g.build(23,0)");b.ev("__g.sim(120)");s();print(b.ev("(()=>{const M=__g.S.MR;M[0].s=1;M[1].s=1;M[2].s=3;__g.S.trace();__g.sim(20);return 1})()"));s();b.ev("__g.sim(140)");s();print(b.st(),b.E[:3]);b.close()
