@@ -10,7 +10,7 @@ export function road(C, half, s0, s1, sf, light) { // a strip of sandpaper with 
   const N4 = [[0, 0], [.02, 0], [.02, .02], [0, .02]];
   for (let s = s0 + st; s <= s1 + .01; s += st) {
     const b = at(Math.min(s, s1)), q = [a.l, a.l, b.l, b.l], n = a.n.y < 0 ? a.n.clone().negate() : a.n, fl = a.s >= sf;
-    for (let j = 0; j < 4; j++) { const f = j / 2 - 1, h = (j + 1) / 2 - 1; top.quad(a.p(a.w * f, 0), a.p(a.w * h, 0), b.p(b.w * h, 0), b.p(b.w * f, 0), n, [[a.s / 9, f * a.w / 9], [a.s / 9, h * a.w / 9], [b.s / 9, h * b.w / 9], [b.s / 9, f * b.w / 9]], grit, q) }
+    for (let j = 0; j < 4; j++) { const f = j / 2 - 1, h = (j + 1) / 2 - 1; top.quad(a.p(a.w * f, 0), a.p(a.w * h, 0), b.p(b.w * h, 0), b.p(b.w * f, 0), n, [[a.s / 4, f * a.w / 4], [a.s / 4, h * a.w / 4], [b.s / 4, h * b.w / 4], [b.s / 4, f * b.w / 4]], grit, q) }
     const strip = (o1, o2, o3, o4, c) => paint.quad(a.p(o1, .02), a.p(o2, .02), b.p(o4, .02), b.p(o3, .02), n, N4, c, q);
     for (const e of [-1, 1]) { strip(e * (a.w - .75), e * (a.w - .5), e * (b.w - .75), e * (b.w - .5), cream); const H = fl ? -.12 : -.7; board.quad(a.p(e * a.w, 0), b.p(e * b.w, 0), b.p(e * b.w, H), a.p(e * a.w, H), a.r.clone().multiplyScalar(e), [[a.s / 7, 1], [b.s / 7, 1], [b.s / 7, 0], [a.s / 7, 0]], fl ? [.5, .4, .32] : W, q);
       if (!fl) { const i = o => e * (a.w - o), k = o => e * (b.w - o); board.quad(a.p(i(0), .5), a.p(i(.4), .5), b.p(k(.4), .5), b.p(k(0), .5), up, [[a.s / 7, 0], [a.s / 7, .1], [b.s / 7, .1], [b.s / 7, 0]], W, q); for (const [o, t] of [[.4, -1], [0, 1]]) board.quad(a.p(i(o), .5), b.p(k(o), .5), b.p(k(o), 0), a.p(i(o), 0), a.r.clone().multiplyScalar(e * t), [[a.s / 7, 0], [b.s / 7, 0], [b.s / 7, .1], [a.s / 7, .1]], W, q) } }

@@ -27,10 +27,11 @@ export const drop = url => { delete got[url] };
 export const json = url => grab(url).then(b => b.text()).then(t => JSON.parse(t));
 const aniso = Math.min(8, R.capabilities.getMaxAnisotropy());
 const TT = []; const picture = b => createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).catch(() => new Promise((y, n) => { const i = new Image(); i.onload = () => y(i); i.onerror = n; i.src = URL.createObjectURL(b) }));
+const slim = (i, m) => i.close && i.width > m ? createImageBitmap(i, { resizeWidth: m, resizeHeight: m, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then(j => { i.close(); return j }).catch(() => i) : i; // phones get a lighter copy
 const gray = document.createElement('canvas'); gray.width = gray.height = 1; { const x = gray.getContext('2d'); x.fillStyle = '#4a4a4a'; x.fillRect(0, 0, 1, 1) }
 function tex(url, srgb, rep = true) { // the unpacked copy is let go as soon as the GPU has it
   const t = new T.Texture(); t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.wrapS = t.wrapT = rep ? T.RepeatWrapping : T.ClampToEdgeWrapping; t.anisotropy = aniso; grab(url, 'image/webp').catch(() => { });
-  t.wake = () => t.up || (t.up = grab(url, 'image/webp').then(picture).then(i => { if (!t.up) { i.close && i.close(); return } t.dispose(); t.image = i; t.flipY = !i.close; t.needsUpdate = true }).catch(e => { t.up = null; throw e }));
+  t.wake = () => t.up || (t.up = grab(url, 'image/webp').then(picture).then(i => rep && touch ? slim(i, srgb ? 1536 : 768) : i).then(i => { if (!t.up) { i.close && i.close(); return } t.dispose(); t.image = i; t.flipY = !i.close; t.needsUpdate = true }).catch(e => { t.up = null; throw e }));
   t.have = () => grab(url, 'image/webp'); t.sleep = () => { if (!t.up) return; t.up = null; const i = t.image; t.dispose(); t.image = gray; t.needsUpdate = true; i && i.close && i.close() }; t.onUpdate = () => { const i = t.image; if (i && i.close) i.close() }; TT.push(t); return t
 }
 const TX = {}, tx = n => TX[n] || (TX[n] = { a: tex(`tex/${n}.webp`, 1), n: n === 'print' ? null : tex(`tex/${n}_n.webp`, 0) });
@@ -67,10 +68,10 @@ export function material(name, lm, o = {}, { vl } = {}) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 keyDir;uniform vec3 hero,rimC;uniform float wetY,uT;varying vec3 vWP,vWN;float dynSh=1.;')
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         { float lu=dot(sampledDiffuseColor.rgb,vec3(.33)); roughnessFactor=clamp(roughnessFactor*(1.28-lu*.5),.05,1.);
-          ${name === 'concrete' ? 'float pol=smoothstep(.16,.24,lu); roughnessFactor=mix(.72,.36,pol);' : ''}
+          ${name === 'concrete' ? 'float pol=smoothstep(.10,.32,lu); roughnessFactor=mix(.76,.42,pol);' : ''}
           float wet=1.-smoothstep(wetY-.1,wetY+1.6,vWP.y); roughnessFactor=mix(roughnessFactor,.12,wet*.8); diffuseColor.rgb*=1.-.45*wet;
           ${TONE[name] ? `diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,${TONE[name][0].toFixed(2)})*${TONE[name][1].toFixed(2)}*vec3(1.,1.,${TONE[name][2].toFixed(2)});` : ''}
-          ${name === 'brick' ? 'float red=smoothstep(.02,.16,diffuseColor.r-diffuseColor.g*1.25); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.30,.235)*(.75+lu),red*.85);' : ''}
+          ${name === 'brick' ? 'float red=smoothstep(.02,.16,diffuseColor.r-diffuseColor.g*1.25); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.30,.235)*(.75+lu),red*.5);' : ''}
           ${name === 'brass' ? 'diffuseColor.rgb*=mix(1.,.62/max(lu,.2),.6)*vec3(1.10,1.10,1.02);' : ''}
           if(wetY>-5.){ float wl=wetY+.32*sin(vWP.x*.16+uT*1.3)+.24*sin(vWP.z*.21-uT*1.6+vWP.x*.05)+.12*sin((vWP.x+vWP.z)*.42+uT*2.4), e=sin(vWP.x*3.1+vWP.z*2.3+uT*2.)*.05+sin(vWP.x*7.7-vWP.z*6.1-uT*3.)*.04; // lapping foam line
             float fm=smoothstep(.24+e,.10+e,abs(vWP.y-wl-.05))*(1.-smoothstep(.15,.6,normalize(vWN).y)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.68,.65),fm*.7); roughnessFactor=mix(roughnessFactor,.8,fm); } }`);
