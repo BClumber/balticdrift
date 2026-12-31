@@ -12,6 +12,8 @@ Play or install: https://bclumber.github.io/balticdrift/
 
 `pocket.html` and the files in `pk/` are Baltic Pocket, a pixel side-scroller on a plywood handheld, opened from the same menu.
 
+`quest/` is Finn Dowel and the Lost Keystone, a third-person adventure through the shop in seven chapters, with its own copy of Three.js (r170, MIT). When its files change, also change the `baltic-quest-` name in `sw.js`.
+
 `kids/` holds the games in the Kids section. `kids/wipe/` is Wipe the Snow, a toddler game: wipe the falling snow away to find a hidden train or toy.
 
 Plain static files, no build step. The 3D library (Three.js r128, MIT) is included so the game works offline.
