@@ -1,6 +1,6 @@
 import pickle,json,numpy as np,sys,os
 out={}
-for f,cs in(('shop',3.),('attic',6.),('clock',3.),('wing',3.),('mill',3.),('duct',6.),('yard',6.),('saws',3.)):
+for f,cs in(('shop',3.),('attic',6.),('clock',3.),('wing',3.),('mill',3.),('duct',6.),('yard',6.),('saws',3.),('assy',3.)):
     for z in pickle.load(open(f+'.pkl','rb')):
         if not os.path.exists(z.name+'.npy'): print('no',z.name);continue
         a=np.load(z.name+'.npy').astype('f4');P=[];C=[]

@@ -1,0 +1,10 @@
+src=open('/tmp/n0.py').read().replace("exec(open('/tmp/n1.py').read())",open('/tmp/n1.py').read().replace("w=560,h=420","w=412,h=860"))
+exec(src)
+ev("document.body.classList.add('touch');0")
+ev("__g.build(33,0,false)");b.g.wait_for_timeout(600);ev("W2(40);go(-78,-15);tap('act');W2(300)");cam()
+ev("__g.build(33,1,false)");b.g.wait_for_timeout(200);ev("W2(40);go(-52,-17);__g.S.A.psi=70;tap('act');stick(-1,0);stick(-1,0);W2(60);tap('jump');W2(300)");cam()
+ev("__g.build(33,2,false)");b.g.wait_for_timeout(200);ev("W2(260)");cam()
+ev("__g.build(34,0,false)");b.g.wait_for_timeout(200);ev("W2(330)");cam()
+ev("__g.build(34,3,false)");b.g.wait_for_timeout(200);ev("W2(330)");cam();print(st())
+ev("__g.build(34,0,false)");b.g.wait_for_timeout(200);ev("W2(20);__g.F.pos.set(26,22.1,-14);__g.F.st='ground';W2(5);(()=>{let n=0;for(let i=0;i<200&&__g.F.st!=='dead';i++){__g.S.A.t=0;__g.S.A.st='wait';B.aim(44,-14);__g.sim(1);if(__g.S.PL[0].t>.3&&!n){n=1;break}}})()");b.ev("__g.render();__g.render()");b.g.screenshot(path='/tmp/w5.png');k=6
+ev("for(let i=0;i<120&&__g.F.st!=='dead';i++){__g.S.A.t=0;__g.S.A.st='wait';B.aim(44,-14);__g.sim(1)}W2(25)");b.ev("__g.render();__g.render()");b.g.screenshot(path='/tmp/w6.png');print('tip',st());err();b.close()
