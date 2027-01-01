@@ -1,5 +1,5 @@
 // Finn Dowel and the Lost Keystone: chapters, camera, story, main loop.
-import { T, V3, R, scene, cam, G, U, sun, sunDir, follow, capture, water, waterU, wave, shaft, bin, lightmap, ready, load, size, draw, stepParts, sky, emit, puff, chips, sparks, motes, parts, clamp, lerp, sst, damp, rnd, wrap, PI, TAU, touch, Dpr, material, still, info, mirror, grab, drop, json, early, again } from './engine.js';
+import { tier0, T, V3, R, scene, cam, G, U, sun, sunDir, follow, capture, water, waterU, wave, shaft, bin, lightmap, ready, load, size, draw, stepParts, sky, emit, puff, chips, sparks, motes, parts, clamp, lerp, sst, damp, rnd, wrap, PI, TAU, touch, Dpr, material, still, info, mirror, grab, drop, json, early, again } from './engine.js';
 import { W, Finn, Rope, solid, floorAt, rayCam, shove } from './world.js';
 import { pose } from './hero.js';
 import { DYN, inst, Course, Ride, Wave, setKick, setHill, dustY, XC, layout, skiRun } from './rides.js';
@@ -8,6 +8,7 @@ import { part2, NAMES2, GOAL2, FATE2, HURT2 } from './part2.js';
 import { part3, NAMES3, GOAL3, HURT3, FATE3 } from './part3.js';
 import { mid, NAMESM, GOALM, HURTM } from './mid.js';
 import { bugs } from './bugs.js';
+import { Dust } from './dust.js';
 import { NAMES7, GOAL7, HURT7, FATE7, part7 } from './part7.js';
 import { NAMES6, GOAL6, HURT6, FATE6, part6 } from './part6.js';
 import { NAMES5, GOAL5, HURT5, FATE5, part5 } from './part5.js';
@@ -68,7 +69,7 @@ class Stage {
   }
   dispose() { this.obj.forEach(o => scene.remove(o)); this.ropes.forEach(r => r.dispose()); W.cols = [] }
 }
-let ghost; const count = () => { $('cogs').textContent = Object.keys(cogs).length };
+let ghost, dust; const count = () => { $('cogs').textContent = Object.keys(cogs).length };
 const zones = (...n) => { n[0] === 'clock' ? sky(.02, .014, .01) : sky(2.6, 3.0, 3.4); G.hazeK = n[0] === 'clock' ? 0 : .0016; for (const k in Z) Z[k].visible = n.includes(k) };
 function flood(y) { water.visible = y > -5; water.position.y = y; U.wetY.value = y }
 function checkpoint(i) { if (i > cp) { cp = i; at = [ch, cp]; save(); toast('Checkpoint', 1) } }
@@ -295,6 +296,7 @@ function step(dt) {
   if (mode === 'pause' || mode === 'end') return;
   U.time.value += dt; talk(dt); for (let i = later.length; i--;) if ((later[i][0] -= dt) <= 0) { const f = later[i][1]; later.splice(i, 1); f() } if (!S) return; if (mode !== 'play' && mode !== 'dying') return; if (mode === 'dying') { dying(dt); if (mode !== 'dying') return }
   const c = Math.cos(cam0.yaw), s = Math.sin(cam0.yaw); I.wx = s * I.my - c * I.mx; I.wz = c * I.my + s * I.mx;
+  if (F && dust) dust.update(F.pos, S.zone, !ride, q => !S.cols.includes(q));
   if (cine) { S.step && S.up.forEach(f => f(dt)); filmStep(dt) } else if (ride) { ride.update(dt, I); ride && ride.camera(dt, cam0); if (ride) { $('boost').firstChild.style.width = ride.boost * 100 + '%'; const v = ride.v / 40; loop(CH[ch].ride === 'car' ? 'car' : CH[ch].ride === 'ski' ? 'ski' : CH[ch].ride === 'snow' || CH[ch].ride === 'pipe' ? 'carve' : CH[ch].ride === 'fly' ? 'wind' : 'water', ride.done ? 0 : ride.air ? .25 : CH[ch].ride === 'snow' ? .25 + Math.abs(ride.vd) * .03 : .55, .7 + v * .6) } } else {
     hot = null; let m = 9; if (F.st === 'ground' || F.st === 'push') for (const a of S.acts) if (a.on && (!a.if || a.if())) { const d = a.p.distanceTo(F.pos); if (d < a.r && d < m) { m = d; hot = a } } const nm = hot ? hot.name : F.st === 'hang' ? 'Drop' : S.btn || 'Roll'; if (act.textContent !== nm) act.textContent = nm; { const j = $('bJump'), t = S.jbtn || 'Jump'; if (j && j.textContent !== t) j.textContent = t } act.classList.toggle('hot', !!hot); if (hot && !live.touch && !S['h' + hot.name]) { S['h' + hot.name] = 1; hint(hot.name, hot.name + ': E', 3) } I.used = 0; if (I.actTap && hot && (F.st === 'ground' || F.st === 'push')) { I.used = 1; hot.f(hot) } if (I.fire) shoot(); F.update(dt, I); if (!S) return; S.step(dt); if (S && !cine && !ride) { shotStep(dt); camFoot(dt) }
   }
@@ -322,7 +324,7 @@ async function boot() {
   blob = new T.IcosahedronGeometry(1, 3); { const p = blob.attributes.position; for (let i = 0; i < p.count; i++) { const v = V3().fromBufferAttribute(p, i), k = 1 + .16 * Math.sin(v.x * 5 + v.y * 3) * Math.sin(v.z * 6 - v.y * 4) + .07 * Math.sin(v.x * 13) * Math.sin(v.z * 11 + v.y * 9); p.setXYZ(i, v.x * k, v.y * k, v.z * k) } blob.computeVertexNormals() }
   { const g = DYN.canD = new T.Group(); const mk = (r, h, y, m) => { const q = new T.Mesh(new T.CylinderGeometry(r, r, h, 28), m); q.position.y = y; g.add(q) }; const pa = material('paint'); pa.vertexColors = false; pa.color.set(0x4f7fc0); mk(1.45, 3.2, 1.6, pa); mk(1.5, .22, .1, steel); mk(1.5, .22, 3.2, steel) }
   for (const n of ['cog', 'keystone']) DYN[n].children.forEach(m => { m.material = m.material.clone(); m.material.onBeforeCompile = () => { }; m.material.customProgramCacheKey = () => 'gold'; m.material.emissive.set(0xffb040); m.material.emissiveIntensity = n === 'cog' ? .15 : .24; m.material.roughness = .24 });
-  F = new Finn(DYN); F.on = { step: v => { play('step' + (1 + rnd(3) | 0), .22 + v * .25); if (Math.random() < .5) puff(F.pos, 1, { r: .12, a: .22 }) }, jump: () => play('jump', .45), land: v => { play('land', clamp(.25 + v * .5, 0, 1)); puff(F.pos, 3 + v * 6 | 0); if (v > .9) cam0.shake = .4 }, grab: () => play('grab', .6), catch: v => { if (v > 9) cam0.shake = .3 }, leap: () => play('jump', .55, 1.1), pull: () => play('pull', .5), shuffle: () => play('grab', .22, 1.3), roll: () => { play('whoosh', .35); puff(F.pos, 4) }, hurt: () => { play('thud', .8); G.hurt = 1 }, die: why => died(why), short: why => after(.55, () => { if (mode === 'play' && F.pos.z > 1.5) { hush(); line(SHIM, { back: 'You let go swinging backward!', slow: 'Not enough swing! Pump it more.', early: 'Too early! Let go further out.' }[why], 1.6) } }), doom: () => { play('gasp', .9); duck(true); slowmo = .45; after(.16, () => { if (mode === 'play') slowmo = 1 }) } };
+  dust = new Dust(tier0 < 2 ? 220 : 420); F = new Finn(DYN); F.on = { step: v => { play('step' + (1 + rnd(3) | 0), .22 + v * .25); dust.step(F, S.zone, v) }, jump: () => play('jump', .45), land: v => { play('land', clamp(.25 + v * .5, 0, 1)); puff(F.pos, 3 + v * 6 | 0); dust.scuff(F, S.zone, .28 + .3 * clamp(v, 0, 1)); if (v > .9) cam0.shake = .4 }, grab: () => play('grab', .6), catch: v => { if (v > 9) cam0.shake = .3 }, leap: () => play('jump', .55, 1.1), pull: () => play('pull', .5), shuffle: () => play('grab', .22, 1.3), roll: () => { play('whoosh', .35); puff(F.pos, 4); dust.scuff(F, S.zone, .4) }, hurt: () => { play('thud', .8); G.hurt = 1 }, die: why => died(why), short: why => after(.55, () => { if (mode === 'play' && F.pos.z > 1.5) { hush(); line(SHIM, { back: 'You let go swinging backward!', slow: 'Not enough swing! Pump it more.', early: 'Too early! Let go further out.' }[why], 1.6) } }), doom: () => { play('gasp', .9); duck(true); slowmo = .45; after(.16, () => { if (mode === 'play') slowmo = 1 }) } };
   const sd = V3(.34, -.60, .72).normalize(); for (const [x, w] of [[-104, 36], [-42, 44], [18, 44], [78, 44]]) for (let i = 0; i < 4; i++) { const m = shaft(V3(x - w / 2 + w * (i + .5) / 4, 56, -98), V3(w / 4 - 1.2, 0, 0), V3(0, 38, 0), sd, 88, 0xffc27a, .010); m.z = 'shop'; scene.add(m); SH.push(m) } for (let i = 1; i < 30; i++) if (i % 4 !== 3) { const s = i * 32 + 16, m = shaft(V3(20 * Math.sin(s / 90) + 8 * Math.sin(s / 37) + 19, -.25 * s + 34, -s), V3(9, -9, 0), V3(0, 4, 16), V3(-.62, -.70, -.18).normalize(), 44, 0xffc27a, .018); m.z = 'attic'; scene.add(m); SH.push(m) } { const m = shaft(V3(4, 40, 6), V3(12, 0, 0), V3(0, 70, 0), V3(-.30, -.62, -.72).normalize(), 18, 0xffc890, .012); m.z = 'clock'; scene.add(m); SH.push(m) }
   zones('room', 'rack', 'bench'); G.expo = 1.08; count(); capture(V3(-30, 32, -66), [F.h.g, water, ...SH, motes]); for (const s of SH) s.visible = s.z === 'shop'; lightAt('shop', V3(-41, 22, -65), 9); $('load').hidden = true; $('play').hidden = $('chap').hidden = false; if (where()[0] || where()[1]) $('play').textContent = 'Keep going'; black(0)
 }
