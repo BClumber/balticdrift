@@ -2,7 +2,7 @@
 import { T, V3, scene, cam, clamp, lerp, sst, damp, rnd, wrap, PI, TAU, puff, chips, G } from './engine.js';
 import { Hero, pose } from './hero.js';
 const UP = V3(0, 1, 0), a = V3(), b = V3(), l = V3();
-export const W = { cols: [], dyn: [], hero: null, kill: -50, S: null };
+export const W = { veil: [] /* stops the camera, not Finn */, cols: [], dyn: [], hero: null, kill: -50, S: null };
 export function solid(o) { // {c:[x,y,z], h:[half sizes], r:[row-major 3x3]}
   const r = o.r || [1, 0, 0, 0, 1, 0, 0, 0, 1], q = { c: V3(...o.c), h: V3(...o.h), ax: [V3(r[0], r[3], r[6]), V3(r[1], r[4], r[7]), V3(r[2], r[5], r[8])], g: o.g !== 0, v: V3(), w: 0, on: true, tag: o.tag }; q.rad = q.h.length(); q.up = q.ax.findIndex(v => Math.abs(v.y) > .97); if (q.up >= 0) { q.hy = q.h.getComponent(q.up); q.hz = [0, 1, 2].filter(i => i !== q.up) } return q
 }
@@ -14,7 +14,8 @@ function rayDown(q, x, y, z, max) { // distance down to the box, or -1
 export function floorAt(x, y, z, max = 60) { let m = max, h = null; for (const q of W.cols) if (q.on && Math.hypot(q.c.x - x, q.c.z - z) < q.rad + .1) { const d = rayDown(q, x, y, z, m); if (d >= 0 && d < m) { m = d; h = q } } return h ? { y: y - m, q: h } : null }
 const inside = (p, r, skip) => near(p, r).some(q => { if (q === skip) return false; loc(q, p, b); return Math.abs(b.x) < q.h.x + r && Math.abs(b.y) < q.h.y + r && Math.abs(b.z) < q.h.z + r });
 export function rayCam(from, to, r = .28) { // skips panes marked as glass
-  const d = V3().subVectors(to, from), L = d.length(); if (L < .01) return 1; d.divideScalar(L); let m = L; for (const q of near(V3().addVectors(from, to).multiplyScalar(.5), L / 2 + 1)) { if (q.tag === 'glass') continue; loc(q, from, b); let t0 = 0, t1 = m, ok = 1; for (let i = 0; i < 3; i++) { const v = d.dot(q.ax[i]), o = b.getComponent(i), h = q.h.getComponent(i) + r; if (Math.abs(v) < 1e-5) { if (Math.abs(o) > h) { ok = 0; break } } else { let u = (-h - o) / v, w = (h - o) / v; if (u > w) [u, w] = [w, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, w); if (t0 > t1) { ok = 0; break } } } if (ok && t0 > .02) m = Math.min(m, t0) } return m / L }
+  const d = V3().subVectors(to, from), L = d.length(); if (L < .01) return 1; d.divideScalar(L); let m = L; const mid = V3().addVectors(from, to).multiplyScalar(.5), test = (q, r) => { loc(q, from, b); let t0 = 0, t1 = m; for (let i = 0; i < 3; i++) { const v = d.dot(q.ax[i]), o = b.getComponent(i), h = q.h.getComponent(i) + r; if (Math.abs(v) < 1e-5) { if (Math.abs(o) > h) return -1 } else { let u = (-h - o) / v, w = (h - o) / v; if (u > w) [u, w] = [w, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, w); if (t0 > t1) return -1 } } return t0 };
+  for (const q of [...near(mid, L / 2 + 1), ...W.veil]) { if (q.tag === 'glass') continue; let t = test(q, r); if (t < 0) continue; if (t <= .02) { /* he is right up against it: what counts is whether the view runs on into the wood */ t = test(q, 0); if (t <= .001) continue; t = Math.max(.05, t - r) } m = Math.min(m, t) } return m / L }
 
 /* ---------- ledges: every level box edge is one ---------- */
 function edge(q, i, s) { const n = q.ax[q.hz[i]].clone().multiplyScalar(s), t = q.ax[q.hz[1 - i]].clone(); t.y = 0; return { q, i, s, n, t, e: q.h.getComponent(q.hz[1 - i]), d: q.h.getComponent(q.hz[i]), c: q.c.clone().addScaledVector(n, q.h.getComponent(q.hz[i])).setY(q.c.y + q.hy) } }
