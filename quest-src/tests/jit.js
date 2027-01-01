@@ -1,0 +1,6 @@
+window.jit=(ch,cp,at,n,mode)=>{__g.build(ch,cp,false);const S=__g.S,F=__g.F;__g.sim(10);if(at){F.pos.set(...at);F.v.set(0,0,0);F.st='ground'}F.damage=()=>{};
+const fs=S.foes.filter(e=>!e.dead&&e.bandit&&(!at||e.g.position.distanceTo(F.pos)<18)),pr=fs.map(()=>null),o=fs.map(()=>({y:0,p:0,r:0,flip:0,turn:0,st:[]}));let hang=mode==='hold'?F.pos.clone():null;
+for(let i=0;i<n;i++){if(mode==='circle'){const a=i*.02;F.pos.x=at[0]+Math.cos(a)*2;F.pos.z=at[2]+Math.sin(a)*2}
+ if(hang){F.pos.copy(hang);F.v.set(0,0,0)}
+ __g.sim(1);fs.forEach((e,j)=>{if(e.dead)return;const g=e.g,b=g.children[0],c=[g.position.x,g.position.y,g.position.z,g.rotation.y,b.rotation.x,b.rotation.z,b.position.y];const q=pr[j];if(q){const w=o[j],dx=c[0]-q[0],dz=c[2]-q[2],dy=Math.atan2(Math.sin(c[3]-q[3]),Math.cos(c[3]-q[3]));w.p=Math.max(w.p,Math.hypot(dx,dz));w.y=Math.max(w.y,Math.abs(c[1]-q[1]));w.turn+=Math.abs(dy);w.r=Math.max(w.r,Math.abs(c[4]-q[4]),Math.abs(c[5]-q[5]),Math.abs(c[6]-q[6]));if(e.lx!=null&&e.lx*dx+e.lz*dz<-1e-5)w.flip++;e.lx=dx;e.lz=dz}pr[j]=c})}
+return fs.map((e,j)=>({cp:e.cp,dead:!!e.dead,st:e.st,step:+o[j].p.toFixed(3),up:+o[j].y.toFixed(3),lean:+o[j].r.toFixed(3),back:o[j].flip,turn:+o[j].turn.toFixed(1)}))}
