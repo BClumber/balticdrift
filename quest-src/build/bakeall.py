@@ -12,6 +12,8 @@ elif which=='saws':
     zs=pickle.load(open('saws.pkl','rb'));L=json.load(open('saws.json'))['lamps'];o=setup(zs,(.62,.75,1),.35,areas=[((x,y-.1,z),(0,-1,.0001),24,5,(1,.965,.91),15000) for x,y,z in L])
 elif which=='assy':
     zs=pickle.load(open('assy.pkl','rb'));L=json.load(open('assy.json'))['lamps'];o=setup(zs,(.62,.75,1),.35,areas=[((x,y-.1,z),(0,-1,.0001),24,5,(1,.955,.89),14500) for x,y,z in L])
+elif which=='scrap':
+    zs=pickle.load(open('scrap.pkl','rb'));L=json.load(open('scrap.json'))['lamps'];o=setup(zs,(.42,.58,1),.30,areas=[((x,y-.1,z),(0,-1,.0001),22,4.6,(1,.93,.80),13500) for x,y,z in L]+[((-103,14,0),(1,-.25,.0001),9,22,(.62,.78,1),5200),((207,5,5),(-1,-.1,.0001),8,5,(1,.62,.30),420)])
 elif which=='yard':
     zs=pickle.load(open('yard.pkl','rb'));o=setup(zs,(.50,.70,1),1.5,sun=((.62,-.50,.36),(1,.80,.56),7.5,.012))
 elif which=='duct':
@@ -21,4 +23,4 @@ elif which=='attic':
 else:
     zs=pickle.load(open('shop.pkl','rb'));p=json.load(open('shop.json'))['pts']['lamps'];o=setup(zs,(.62,.80,1),1.2,**shop_lights(p))
 for z in zs:
-    if which in('clock','attic','duct','yard','saws','assy','wing','mill','shop',z.name): finish(BK.bake(o[z.name],z.size,spp,''),labels(z),z.name)
+    if which in('clock','attic','duct','yard','saws','assy','scrap','wing','mill','shop',z.name): finish(BK.bake(o[z.name],z.size,spp,''),labels(z),z.name)

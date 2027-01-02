@@ -7,6 +7,8 @@ Start with `bash setup.sh`. Needs Python with `numpy scipy pillow bpy` (Blender 
 |---|---|---|
 | Shop, attic, clock models | `shop.py`, `attic.py`, `clock.py` (tools in `lib.py`, `props.py`) | `shop.bin`, `attic.bin`, `clock.bin`, and the saved models `*.pkl` |
 | Modern shop: `wing` (router, laser, edgebander, robot cell) and `mill` (moulder, spray booth, bag house) | `wing.py`, `mill.py`, light with `bakeall.py wing 24` and `mill 24` | `wing.bin`, `mill.bin`, `wing.json`, `mill.json` |
+| Scrap corner (Chapter 30) | `scrap.py`, light with `bakeall.py scrap 24`, `clean.py scrap`, `probe.py scrap` | `scrap.bin`, `scrap.json`, `lm_scrap.webp` |
+| The mouse, and her sounds | `mouse.py`, `snd_mouse.py` | `mouse.bin`, `snd/` |
 | Moving things | `dyn.py` | `dyn.bin` |
 | Extra solid bodies | `mkcols.py`, `mkclock.py` (use `extras.py`) | `shop.json`, `clock.json` here; copy them to the game |
 | Road pressed into the floor | `track.py` (route is `CAR`) | `shop.bin` |
@@ -29,7 +31,7 @@ After changing the game, run `bash refresh-offline-list.sh`, or it will not open
 ## Tests
 Serve the game first: `cd quest && python3 -m http.server 8098`. Then from `tests/`: `m1.py`, `m2.py`, `m7.py` play the on-foot chapters, `g4.py` drives the car and checks it never enters anything, `st.py` rams crates on the water, wave and snow, `ex.py a` takes pictures. `drift.py` checks the whole app offline (serve the repo root on 8097). `clumsy/h.py 0 0 6` is a clumsy player on port 8101.
 
-- Chapters 1 to 7 are in `play.js`, 5 and 8 to 11 and 14 to 20 in `part2.js`, 21 in `boots.js`, 12 and 13 in `mid.js`, 24 to 26 and 36 in `part3.js`, 27 to 29 (edge line, moulder, finishing) in `part8.js`, 30 in `part4.js`, 22, 23 and 31 in `part5.js`. Bandits and Dot are in `people.js`.
+- Chapters 1 to 7 are in `play.js`, 5 and 8 to 11 and 14 to 20 in `part2.js`, 21 in `boots.js`, 12 and 13 in `mid.js`, 24 to 26 and 38 in `part3.js`, 27 to 29 (edge line, moulder, finishing) in `part8.js`, 30 and 31 (the mouse) in `part9.js`, 32 in `part4.js`, 22, 23 and 33 in `part5.js`, 34 and 35 in `part6.js`, 36 and 37 in `part7.js`. Bandits and Dot are in `people.js`.
 - `tests/audit.py 21:0` plays a chapter (0-based number, checkpoint) and lists every frame where someone stands inside something. `tests/strip.py` makes a contact sheet.
 - `tests/edge.py 26,27 3` runs the edge line and the moulder from each checkpoint, three times.
 - `tests/booth.py` shuts the spray booth valves, and checks that standing behind any door is safe.

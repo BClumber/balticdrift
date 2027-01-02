@@ -2,7 +2,7 @@ import sys;sys.path.insert(0,'/tmp')
 exec(open('/tmp/car.py').read())
 b=Bot(w=384,h=832,scale=.4,q=1)
 b.ev("skip=()=>{let n=0;while(__g.film()&&n++<9000){__g.I.jump=1;__g.step(1/60)}};0")
-for c in range(36):
+for c in range(38):
     b.ev(f"__g.build({c},0,true)");b.g.wait_for_timeout(250);b.ev("__g.sim(20);skip();__g.sim(90);__g.render()");s=b.st();print(c+1,s['mode'],s['st'],len(b.E),end=' | ')
 for c in range(4):
     b.ev(f"__g.build(20,{c},false);__g.sim(60)");print('\n21 cp',c,b.st()['p'],b.st()['hp'] if 'hp' in b.st() else '')

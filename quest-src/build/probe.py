@@ -1,6 +1,8 @@
 import pickle,json,numpy as np,sys,os
-out={}
-for f,cs in(('shop',3.),('attic',6.),('clock',3.),('wing',3.),('mill',3.),('duct',6.),('yard',6.),('saws',3.),('assy',3.)):
+ONLY=sys.argv[1:];out=json.load(open('../game/probes.json')) if ONLY else {} # name one place to redo just that one
+[out.pop(k,None) for k in ONLY]
+for f,cs in(('shop',3.),('attic',6.),('clock',3.),('wing',3.),('mill',3.),('duct',6.),('yard',6.),('saws',3.),('assy',3.),('scrap',3.)):
+    if ONLY and f not in ONLY: continue
     for z in pickle.load(open(f+'.pkl','rb')):
         if not os.path.exists(z.name+'.npy'): print('no',z.name);continue
         a=np.load(z.name+'.npy').astype('f4');P=[];C=[]

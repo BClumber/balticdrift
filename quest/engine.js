@@ -15,7 +15,7 @@ const rm = matchMedia('(prefers-reduced-motion:reduce)'); export const still = {
 
 /* ---------- textures and materials ---------- */
 // Files: counted in bytes for the progress bar, retried when the line drops, kept packed so a picture can leave memory and come back.
-export const load = { got: 0, of: 42813151, on: () => {} }; const got = {}; let heard = 0; const nap = ms => new Promise(r => setTimeout(r, ms));
+export const load = { got: 0, of: 47186055, on: () => {} }; const got = {}; let heard = 0; const nap = ms => new Promise(r => setTimeout(r, ms));
 async function pull(url, type) {
   const c = new AbortController(), w = setInterval(() => { if (performance.now() - heard > 20000) c.abort() }, 1000); let n = 0; try {
     const r = await fetch(url, { signal: c.signal }); heard = performance.now(); if (!r.ok) throw Error(url + ' ' + r.status); if (!r.body || !r.body.getReader) return new Blob([await r.arrayBuffer()], { type });
@@ -45,7 +45,7 @@ const TONE = { walnut: [.67, 1.52, .72], oak: [.90, 1.1, .92], endgrain: [.90, 1
 const DET = { linen: ['g', .9, .9, .15, .06, .1], twill: ['g', .9, .9, .15, .08, .1], leather: ['g', 1.3, 1.3, .25, .12, .25], eye: ['g', 1, 1, 0, 0, 0], pine: ['w', 7.3, 7.1, .55, .36, .22, [.458, .30]], birch: ['w', 7.3, 7.1, .45, .24, .2, [.601, .26]], oak: ['w', 7.3, 6.1, .8, .55, .3, [.285, .32]], walnut: ['w', 7.3, 7.1, .6, .5, .3, [.053, .30]], plyedge: ['w', 3.1, .37, .5, .3, .2], endgrain: ['g', 3.3, 3.3, .8, .5, .2], concrete: ['g', 9.7, 9.7, .7, .34, .25, 'x'], brick: ['g', 8.3, 8.3, .9, .3, .15, 'b'], dust: ['g', 4.7, 4.7, 1., .5, 0, 'x'], plaster: ['g', 17.3, 17.3, .5, .14, .1], print: ['g', 24, 24, 0, .14, .2], steel: ['w', 2.7, 2.7, .22, .10, .3], brass: ['w', 2.3, 2.3, .16, .10, .25], cast: ['g', 4.3, 4.3, .9, .3, .3], paint: ['g', 3.7, 3.7, .22, .10, .2], rubber: ['g', 3.3, 3.3, .5, .22, .15] };
 let dG, dW; const detail = k => k === 'w' ? dW || (dW = soft(tex('tex/detailw.webp', 0))) : dG || (dG = soft(tex('tex/detail.webp', 0))), soft = t => { t.anisotropy = Math.min(tier0 > 1 ? 4 : 1, aniso); return t };
 // How much sawdust lies about in each place, 0 clean to 1 never swept. Prints is a small picture of the ground round Finn that his boots draw into.
-export const DUST = { room: .86, rack: .80, bench: .66, attic: 0, clock: .50, duct: .7, mill: .78, saws: .92, wing: .42, yard: 0, assy: .74 };
+export const DUST = { room: .86, rack: .80, bench: .66, attic: 0, clock: .50, duct: .7, mill: .78, saws: .92, wing: .42, yard: 0, assy: .74, scrap: .62 };
 export const prints = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.flipY = false; t.generateMipmaps = false; t.minFilter = T.LinearFilter; return { c, t, W: 12 } })();
 const DRIFT = 'float drift(vec2 p){float a=sin(p.x*.23+1.7*sin(p.y*.19+.6))*sin(p.y*.27+1.3*sin(p.x*.17));return .5*a+.35*sin(p.x*.71+2.1*sin(p.y*.53+a))*sin(p.y*.83+1.9*sin(p.x*.47));}';
 const CH = T.ShaderChunk;
