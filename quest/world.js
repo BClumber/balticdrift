@@ -22,7 +22,8 @@ function edge(q, i, s) { const n = q.ax[q.hz[i]].clone().multiplyScalar(s), t = 
 export const refresh = L => { const k = edge(L.q, L.i, L.s); L.n = k.n; L.t = k.t; L.c = k.c; return L };
 const pt = (L, u) => L.c.clone().addScaledVector(L.t, u);
 const uOf = (L, p) => { const m = Math.max(0, L.e - .26); return clamp((p.x - L.c.x) * L.t.x + (p.z - L.c.z) * L.t.z, -m, m) };
-function free(L, u) { const p = pt(L, u).addScaledVector(L.n, -.12); p.y += .16; if (inside(p, .02, L.q)) return false; const o = pt(L, u).addScaledVector(L.n, .40); o.y -= .5; return !inside(o, .10, L.q) }
+function free(L, u) { const p = pt(L, u).addScaledVector(L.n, -.12); p.y += .16; if (inside(p, .02, L.q)) return false; const o = pt(L, u).addScaledVector(L.n, .40); o.y -= .5; return !inside(o, .10, L.q) && room(L, u) }
+function room(L, u) { const h = pt(L, u); for (let k = 0; k < .75; k += .1) { let hit = 0; for (const y of [.75, 1.15, 1.6, 1.85]) if (inside(h.clone().addScaledVector(L.n, .14 + k).setY(h.y - y), .1, L.q)) { hit = 1; break } if (!hit) return true } return false } // somewhere for his chest and legs to go, or it is not a hold
 export function standable(L, u) { const p = pt(L, u).addScaledVector(L.n, -Math.min(.45, L.d)); if (L.d < .34) return false; p.y += .75; if (inside(p, .24, L.q)) return false; p.y += .75; return !inside(p, .2, L.q) }
 function edges(p, r) { const o = []; for (const q of near(p, r)) if (q.up >= 0 && q.g) for (const i of [0, 1]) if (q.h.getComponent(q.hz[1 - i]) > .46) for (const s of [-1, 1]) o.push(edge(q, i, s)); return o }
 function grab(p, vy, face) { // something to catch hold of while falling past it
