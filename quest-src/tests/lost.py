@@ -1,0 +1,21 @@
+# lost.py 29:0 29:2 31:0 ... : puts Finn on every floor near the route and asks, from every camera direction, can you see him?
+import sys,json,time # e.g. bash quest-src/run-test.sh lost.py 29:0:3 31:0:3 (chapter from 0 : checkpoint : grid). Two or three at a time, it eats memory. 'close' means the camera is right behind him, which is fine.
+exec(open('edge_lib.py').read())
+b=mk(scale=.5)
+b.ev("""(async()=>{const T=await import('./three.module.min.js');window.T3=T;window.rc=new T.Raycaster();
+window.vis=()=>{const F=__g.F,c=__g.cam0.p,g=F.h.g,sc=g.parent;sc.updateMatrixWorld();const L=[];(function w(o){if(!o.visible||o===g||o===F.shim)return;if(o.isMesh){const m=Array.isArray(o.material)?o.material[0]:o.material;if(!(m.transparent&&m.opacity<.7)&&m.blending!==T.AdditiveBlending&&!(m.isShaderMaterial)&&m.depthWrite!==false)L.push(o)}for(const k of o.children)w(k)})(sc);
+ let n=0,who={};const s=Math.cos(__g.cam0.yaw),q=-Math.sin(__g.cam0.yaw);for(const [a,y] of [[0,1.6],[0,1.0],[-.25,1.2],[.25,1.2],[0,.35]]){const p=new T.Vector3(F.pos.x+s*a,F.pos.y+y,F.pos.z+q*a),d=p.clone().sub(c),D=d.length();if(D<1.6){n-=.0;who['close']=1;continue}rc.set(c.clone(),d.normalize());rc.near=.1;rc.far=D-.35;const h=rc.intersectObjects(L,false)[0];if(h){const o=h.object,m=Array.isArray(o.material)?o.material[0]:o.material;let r=o;while(r.parent&&r.parent!==sc)r=r.parent;const B=new T.Box3().setFromObject(o);who[(o.name||m.name||'dyn')+':'+h.point.toArray().map(v=>v.toFixed(0)).join()+(B.getSize(new T.Vector3()).length()<60?' size '+B.getSize(new T.Vector3()).toArray().map(v=>v.toFixed(1)).join('x'):' baked')]=1}else n++}return [n,Object.keys(who)[0]]};
+window.prep=()=>{const S=__g.S,F=__g.F;S.trig=[];F.damage=()=>{};F.die=()=>{};S.cogs.forEach(c=>c.got=1);};
+window.spots=(st,pad)=>{const S=__g.S,P=[...S.cps.map(c=>c.p),...S.cogs.map(c=>c.g.position)],o=[];let a=[1e9,1e9,1e9],z=[-1e9,-1e9,-1e9];for(const p of P)p.toArray().forEach((v,i)=>{a[i]=Math.min(a[i],v);z[i]=Math.max(z[i],v)});for(let x=a[0]-pad;x<=z[0]+pad;x+=st)for(let q=a[2]-pad;q<=z[2]+pad;q+=st){let y=z[1]+3;while(y>a[1]-3){const f=__g.floorAt(x,y,q,y-a[1]+4);if(!f)break;{let lo=1e9;for(let i=0;i<3;i++)lo=Math.min(lo,f.q.h.getComponent(i));y=Math.min(f.y-.3,f.q.up>=0?f.q.c.y-f.q.hy-.02:f.y-1)}const near=P.some(p=>Math.hypot(p.x-x,p.z-q)<10&&Math.abs(p.y-f.y)<9);if(!near)continue;let ok=1;for(const e of __g.W.cols){if(!e.on||e===f.q)continue;const d=new T.Vector3(x-e.c.x,f.y+1-e.c.y,q-e.c.z);if(Math.abs(d.dot(e.ax[0]))<e.h.x+.36&&Math.abs(d.dot(e.ax[1]))<e.h.y+.8&&Math.abs(d.dot(e.ax[2]))<e.h.z+.36){ok=0;break}}if(ok&&f.y>-1)o.push([x,f.y,q])}}return o};
+window.scan=(L,yaws)=>{const o=[];for(const [x,y,z] of L){if(__g.s.mode!='play')return ['mode '+__g.s.mode];const F=__g.F;F.put(new T.Vector3(x,y+.03,z),0);__g.cam0.t=null;__g.cam0.fr=1;for(const w of yaws){__g.cam0.held=w===null?0:99;if(w!==null){__g.cam0.yaw=w;__g.cam0.pitch=.3}F.pos.set(x,y+.02,z);F.v.set(0,0,0);__g.sim(w===null?39:24);for(let i=0;i<9;i++){F.pos.set(x,Math.max(F.pos.y,y),z);F.h.g.parent.updateMatrixWorld();__g.sim(1)}if(Math.hypot(F.pos.x-x,F.pos.z-z)>2.5||Math.abs(F.pos.y-y)>1.2){continue}let [n,who]=vis();/* one frame behind a passing arm is fine: lost means a fifth of a second */for(let k=0;k<12&&n<3;k++){F.pos.set(x,Math.max(F.pos.y,y),z);__g.sim(1);[n,who]=vis()}if(n<3)o.push([x.toFixed(0),y.toFixed(0),z.toFixed(0),w===null?'auto':w.toFixed(1),n,who])}}__g.cam0.held=0;return o};return 1})()""")
+from collections import Counter
+for a in sys.argv[1:]:
+    c,cp=map(int,a.split(':')[:2]);st=float(a.split(':')[2]) if a.count(':')>1 else 3
+    b.g.wait_for_timeout(1300);bld(b,c,cp);b.ev("skip();__g.sim(30);prep()");L=b.ev(f"spots({st},4)");t=time.time();R=[]
+    for i in range(0,len(L),40): R+=b.ev(f"scan({json.dumps(L[i:i+40])},[null,0,1.57,3.14,-1.57])")
+    au=[r for r in R if r[3]=='auto'] if R and isinstance(R[0],list) else R
+    print(f"== {c}:{cp} spots {len(L)} auto lost {len(au)} turned lost {len(R)-len(au)} ({time.time()-t:.0f}s)",b.E[:1],flush=True)
+    import re
+    for k,n in Counter(re.sub(r'(-?\d+),(-?\d+),(-?\d+)',lambda m:','.join(str(round(int(v)/6)*6) for v in m.groups()),str(r[5])) for r in R).most_common(9): print('   ',n,k)
+    print('   all:',[tuple(r[:5])+(str(r[5])[:60],) for r in R][:14])
+b.close()

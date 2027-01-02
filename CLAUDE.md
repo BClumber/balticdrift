@@ -18,6 +18,7 @@ A home screen of phone games with a wood shop theme. Plain static files, no buil
 ## Rules that are easy to break
 - After changing anything in `quest/` or the app, run `bash quest-src/refresh-offline-list.sh`. It rewrites the offline file list and cache names in `sw.js`. Without it, phones keep the old version.
 - Keep `quest/` small enough for a phone: about 300k triangles and under 300 draw calls in the newer chapters. `fuse()` in `part8.js` merges parts that don't move.
+- Never losing Finn is done in `play.js`, in this order: `clearView` turns moving set pieces between the lens and Finn to smoke (all chapters), then from Chapter 30 on the camera comes in to his side of a wall (`cam0.cap`) or rises out of a corner (`C.lift`), then `outline` glows him through whatever part of the building is left. `chalk` puts a ring under him when the camera is far back. Baked building parts need a solid in `W.cols` or a `W.veil` first; the rest is a safety net.
 - `W.cols` are solid boxes. `tag: 'glass'` lets the camera through, `g: 0` means no ledge to grab. `W.veil` blocks only the camera.
 - A hold needs room for his body: see `room()` in `world.js`.
 - `S.view` sets the camera for each chapter. Returning `cam: { e, a, f }` takes full control (boards, the spray booth).
@@ -31,6 +32,8 @@ The newest code, and the standard for quality. `board`, `dial`, `cursor`, `nav` 
 `bash quest-src/run-test.sh <test> [args]` works from a fresh clone.
 - `smoke.py`: all 36 chapters start without errors. Run it after any change to shared files (`play.js`, `world.js`, `engine.js`, `part2.js`).
 - `edge.py 26,27 2`: runs the edge line and the moulder. `booth.py`: the spray booth, and that every door is safe to hide behind.
+- `lost.py 29:0:3 31:0:3` (chapter from 0 : checkpoint : grid): stands Finn on every floor near the route, looks from five directions, and lists where he can't be seen. Run two or three at a time.
+- `push.py 35:0:6`: walks him into everything and lists where he vanishes. That finds scenery that is not solid.
 - `m1.py`, `m2.py`, `m7.py`: the climbing chapters. `drift.py`: the whole app, offline too.
 - Some older tests still use old chapter numbers (`plat.py`, `audit.py`, `strip.py`). Check the number before trusting a failure.
 - In the page, `__g.build(ch, checkpoint)` opens a chapter (counting from 0), `__g.sim(frames)` runs it, and `__g.bot` holds the controls. Look at pictures at 384x832 and sideways.
