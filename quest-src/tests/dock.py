@@ -1,0 +1,18 @@
+import sys;sys.path.insert(0,'/tmp')
+exec(open('/tmp/car.py').read())
+from PIL import Image
+b=Bot(w=384,h=832,scale=.7,q=1);I=[]
+def cam(): b.ev("__g.render()");b.shot('/tmp/o/t.png');I.append(Image.open('/tmp/o/t.png').convert('RGB'))
+print([f"{i+1}:{x}" for i,x in enumerate(b.ev("__g.song()"))])
+b.ev("__g.build(22,0,false)");b.g.wait_for_timeout(800);print(b.E)
+b.ev("(()=>{const r=__g.ride;r.obs.length=0;r.inv=1e9;r.s=r.len-34;const p=r.C.at(r.s),t=r.C.dir(r.s);r.X=p.x;r.Z=p.z;r.A=Math.atan2(t.x,t.z);r.mA=r.A;r.v=14;__g.sim(6)})()");cam();print(b.st())
+b.ev("(()=>{const r=__g.ride;for(let i=0;i<600&&!__g.film();i++){const t=r.C.at(r.s+8);const w=Math.atan2(t.x-r.X,t.z-r.Z)-r.A;__g.bot.mx=Math.max(-1,Math.min(1,-Math.atan2(Math.sin(w),Math.cos(w))*3));__g.sim(1)}__g.bot.mx=0})()");print(b.st(),b.ev("!!__g.film()"))
+for n in(20,70,60,50,70,70): b.ev(f"__g.sim({n})");cam();print(b.ev("[__g.ride&&__g.ride.pos.x,__g.ride&&__g.ride.pos.z]"))
+b.ev("document.getElementById('black').style.opacity=0;__g.build(23,0,true)");b.g.wait_for_timeout(700)
+b.ev("document.getElementById('black').style.opacity=0")
+for n in(50,60,80,110): b.ev(f"__g.sim({n})");cam()
+b.ev("skip=()=>{let n=0;while(__g.film()&&n++<9000){__g.I.jump=1;__g.step(1/60)}};skip();__g.sim(60)");cam()
+b.ev("__g.F.pos.set(-66.95,0,-37.76);__g.sim(60)");cam()
+b.ev("__g.F.pos.set(-84,0,20);__g.F.yaw=-1;__g.cam0.yaw=-.9;__g.cam0.held=9;__g.sim(20)");cam()
+print(b.st(),b.E);b.close()
+w,h=I[0].size;c=7;o=Image.new('RGB',(w*c,h*2));[o.paste(x,(i%c*w,i//c*h)) for i,x in enumerate(I)];o.save('/tmp/o/D.png')

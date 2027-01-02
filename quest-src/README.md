@@ -15,7 +15,7 @@ Start with `bash setup.sh`. Needs Python with `numpy scipy pillow bpy` (Blender 
 | Light for moving things | `probe.py` (needs all the `*.npy`) | `probes.json` |
 | Textures | `tex_wood.py`, `tex_hard.py`, `tex_shade.py`, `tex_decor.py`; `tex.py` is the first version, and running it overwrites the new ones | `tex/` |
 | Labels and floor marks placed | `decor_place.py` | `decor.bin` |
-| Music and sounds | `snd.py` | `snd/` |
+| Music and sounds | `snd.py`, and `snd_more.py` for the other nine tunes; `song()` in `play.js` picks one by chapter | `snd/` |
 
 Order matters: models, then `track.py`, then `floor.py`, then `decor_place.py`. New shapes need the light baked again.
 
@@ -29,5 +29,5 @@ After changing the game, run `bash refresh-offline-list.sh`, or it will not open
 ## Tests
 Serve the game first: `cd quest && python3 -m http.server 8098`. Then from `tests/`: `m1.py`, `m2.py`, `m7.py` play the on-foot chapters, `g4.py` drives the car and checks it never enters anything, `st.py` rams crates on the water, wave and snow, `ex.py a` takes pictures. `drift.py` checks the whole app offline (serve the repo root on 8097). `clumsy/h.py 0 0 6` is a clumsy player on port 8101.
 
-- Chapters 1 to 7 are in `play.js`, 5 and 8 to 11 and 14 to 21 in `part2.js`, 12 and 13 in `mid.js`, 24 to 27 and 32 in `part3.js`, 28 to 30 in `part4.js`, 22, 23 and 31 in `part5.js`. Bandits and Dot are in `people.js`.
+- Chapters 1 to 7 are in `play.js`, 5 and 8 to 11 and 14 to 20 in `part2.js`, 21 in `boots.js`, 12 and 13 in `mid.js`, 24 to 27 and 32 in `part3.js`, 28 to 30 in `part4.js`, 22, 23 and 31 in `part5.js`. Bandits and Dot are in `people.js`.
 - `tests/audit.py 21:0` plays a chapter (0-based number, checkpoint) and lists every frame where someone stands inside something. `tests/strip.py` makes a contact sheet.
